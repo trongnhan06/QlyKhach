@@ -1,0 +1,13 @@
+wwwroot\bootstrap\bootstrap.min.css
+wwwroot\bootstrap\bootstrap.min.css.map
+wwwroot\images\background.png
+wwwroot\images\background2.png
+wwwroot\images\background3.png
+wwwroot\images\logo-hoc-vien.png
+wwwroot\images\lua.png
+wwwroot\images\okenha.png
+wwwroot\images\toa-nha-c500.jpg
+wwwroot\images\trongdongvangdep.png
+wwwroot\js\jsQR.js
+wwwroot\js\lich-hen-ngay-gio.js
+wwwroot\js\quetqr.js

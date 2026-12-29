@@ -1,0 +1,520 @@
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.AssemblyReference.cache
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfoInputs.cache
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfo.cs
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.CoreCompileInputs.cache
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.json
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.runtime.json
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.endpoints.json
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.exe
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.deps.json
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.runtimeconfig.json
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.Abstractions.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\QRCoder.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\Radzen.Blazor.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Diagnostics.DiagnosticSource.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\System.IO.Pipelines.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Numerics.Tensors.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Encodings.Web.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Json.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Threading.Channels.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\de\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\es\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\fr\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\it\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\ja\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\pt\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\bin\Debug\net8.0\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\scopedcss\bundle\QuanLyKhachSan.styles.css
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKh.7BBD220C.Up2Date
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\refint\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.genruntimeconfig.cache
+C:\Users\Admin\Downloads\Final_Theo_Quy_Chuan_CSharp\Final\QuanLyKhachSan\obj\Debug\net8.0\ref\QuanLyKhachSan.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.json
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.runtime.json
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.endpoints.json
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.exe
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.deps.json
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.runtimeconfig.json
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.Abstractions.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\QRCoder.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\Radzen.Blazor.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Diagnostics.DiagnosticSource.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\System.IO.Pipelines.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Numerics.Tensors.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Encodings.Web.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Json.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Threading.Channels.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\de\Radzen.Blazor.resources.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\es\Radzen.Blazor.resources.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\fr\Radzen.Blazor.resources.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\it\Radzen.Blazor.resources.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\ja\Radzen.Blazor.resources.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\pt\Radzen.Blazor.resources.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\bin\Debug\net8.0\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.AssemblyReference.cache
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfoInputs.cache
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfo.cs
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.CoreCompileInputs.cache
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\scopedcss\bundle\QuanLyKhachSan.styles.css
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKh.7BBD220C.Up2Date
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\refint\QuanLyKhachSan.dll
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.genruntimeconfig.cache
+C:\Users\ASUS\Downloads\Finalcuafinal\Final\QuanLyKhachSan\obj\Debug\net8.0\ref\QuanLyKhachSan.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.json
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.runtime.json
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.endpoints.json
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.exe
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.deps.json
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.runtimeconfig.json
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.Abstractions.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QRCoder.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Radzen.Blazor.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Diagnostics.DiagnosticSource.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\System.IO.Pipelines.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Numerics.Tensors.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Encodings.Web.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Json.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Threading.Channels.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\de\Radzen.Blazor.resources.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\es\Radzen.Blazor.resources.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\fr\Radzen.Blazor.resources.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\it\Radzen.Blazor.resources.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\ja\Radzen.Blazor.resources.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\pt\Radzen.Blazor.resources.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.AssemblyReference.cache
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfoInputs.cache
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfo.cs
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.CoreCompileInputs.cache
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\scopedcss\bundle\QuanLyKhachSan.styles.css
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKh.7BBD220C.Up2Date
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\refint\QuanLyKhachSan.dll
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.genruntimeconfig.cache
+C:\Users\cuoa3\source\repos\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\ref\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.json
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.endpoints.json
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.runtime.json
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.exe
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.deps.json
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.runtimeconfig.json
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.Abstractions.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\QRCoder.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\Radzen.Blazor.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Diagnostics.DiagnosticSource.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\System.IO.Pipelines.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Numerics.Tensors.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Encodings.Web.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Json.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Threading.Channels.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\de\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\es\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\fr\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\it\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\ja\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\pt\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\bin\Debug\net8.0\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.AssemblyReference.cache
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfoInputs.cache
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfo.cs
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.CoreCompileInputs.cache
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\scopedcss\bundle\QuanLyKhachSan.styles.css
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKh.7BBD220C.Up2Date
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\refint\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.genruntimeconfig.cache
+C:\Users\Admin\Downloads\phanbongay\TamKetThuc\Final\QuanLyKhachSan\obj\Debug\net8.0\ref\QuanLyKhachSan.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.json
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.endpoints.json
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.runtime.json
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.exe
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.deps.json
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.runtimeconfig.json
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.Abstractions.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QRCoder.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Radzen.Blazor.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Diagnostics.DiagnosticSource.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.IO.Pipelines.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Numerics.Tensors.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Encodings.Web.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Json.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Threading.Channels.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\de\Radzen.Blazor.resources.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\es\Radzen.Blazor.resources.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\fr\Radzen.Blazor.resources.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\it\Radzen.Blazor.resources.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\ja\Radzen.Blazor.resources.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\pt\Radzen.Blazor.resources.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.AssemblyReference.cache
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfoInputs.cache
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfo.cs
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.CoreCompileInputs.cache
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\scopedcss\bundle\QuanLyKhachSan.styles.css
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKh.7BBD220C.Up2Date
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\refint\QuanLyKhachSan.dll
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.genruntimeconfig.cache
+C:\Users\cuoa3\source\repos\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\ref\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.json
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.endpoints.json
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.runtime.json
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.exe
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.deps.json
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.runtimeconfig.json
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.Abstractions.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\QRCoder.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\Radzen.Blazor.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Diagnostics.DiagnosticSource.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.IO.Pipelines.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Numerics.Tensors.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Encodings.Web.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Json.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Threading.Channels.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\de\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\es\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\fr\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\it\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\ja\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\pt\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\bin\Debug\net8.0\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.AssemblyReference.cache
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfoInputs.cache
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfo.cs
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.CoreCompileInputs.cache
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\scopedcss\bundle\QuanLyKhachSan.styles.css
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKh.7BBD220C.Up2Date
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\refint\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.genruntimeconfig.cache
+C:\Users\Admin\Downloads\Final (4)\Final (3)\Final\QuanLyKhachSan\obj\Debug\net8.0\ref\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.json
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.endpoints.json
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.runtime.json
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.exe
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.deps.json
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.runtimeconfig.json
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.Abstractions.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\QRCoder.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\Radzen.Blazor.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Diagnostics.DiagnosticSource.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\System.IO.Pipelines.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Numerics.Tensors.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Encodings.Web.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Json.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Threading.Channels.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\de\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\es\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\fr\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\it\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\ja\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\pt\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\bin\Debug\net8.0\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.AssemblyReference.cache
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfoInputs.cache
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfo.cs
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.CoreCompileInputs.cache
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\scopedcss\bundle\QuanLyKhachSan.styles.css
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKh.7BBD220C.Up2Date
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\refint\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.genruntimeconfig.cache
+C:\Users\Admin\Downloads\Final7tét\Final\QuanLyKhachSan\obj\Debug\net8.0\ref\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.json
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.endpoints.json
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.runtime.json
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.exe
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.deps.json
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.runtimeconfig.json
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.Abstractions.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\QRCoder.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\Radzen.Blazor.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Diagnostics.DiagnosticSource.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\System.IO.Pipelines.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Numerics.Tensors.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Encodings.Web.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Json.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Threading.Channels.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\de\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\es\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\fr\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\it\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\ja\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\pt\Radzen.Blazor.resources.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\bin\Debug\net8.0\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.AssemblyReference.cache
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfoInputs.cache
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfo.cs
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.CoreCompileInputs.cache
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\scopedcss\bundle\QuanLyKhachSan.styles.css
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKh.7BBD220C.Up2Date
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\refint\QuanLyKhachSan.dll
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.genruntimeconfig.cache
+C:\Users\Admin\Downloads\Final8\Final\QuanLyKhachSan\obj\Debug\net8.0\ref\QuanLyKhachSan.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.json
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.endpoints.json
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.runtime.json
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.exe
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.deps.json
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.runtimeconfig.json
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.Abstractions.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\QRCoder.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\Radzen.Blazor.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Diagnostics.DiagnosticSource.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.IO.Pipelines.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Numerics.Tensors.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Encodings.Web.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Json.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Threading.Channels.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\de\Radzen.Blazor.resources.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\es\Radzen.Blazor.resources.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\fr\Radzen.Blazor.resources.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\it\Radzen.Blazor.resources.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\ja\Radzen.Blazor.resources.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\pt\Radzen.Blazor.resources.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\bin\Debug\net8.0\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.AssemblyReference.cache
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfoInputs.cache
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfo.cs
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.CoreCompileInputs.cache
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\scopedcss\bundle\QuanLyKhachSan.styles.css
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKh.7BBD220C.Up2Date
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\refint\QuanLyKhachSan.dll
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.genruntimeconfig.cache
+C:\Users\ad\Downloads\Final9 (1)\Final\QuanLyKhachSan\obj\Debug\net8.0\ref\QuanLyKhachSan.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\appsettings.json
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.runtime.json
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.staticwebassets.endpoints.json
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.exe
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.deps.json
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.runtimeconfig.json
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.AI.Abstractions.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Caching.Abstractions.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\QRCoder.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\Radzen.Blazor.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Diagnostics.DiagnosticSource.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\System.IO.Pipelines.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Numerics.Tensors.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Encodings.Web.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Text.Json.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\System.Threading.Channels.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\de\Radzen.Blazor.resources.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\es\Radzen.Blazor.resources.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\fr\Radzen.Blazor.resources.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\it\Radzen.Blazor.resources.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\ja\Radzen.Blazor.resources.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\pt\Radzen.Blazor.resources.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\bin\Debug\net8.0\runtimes\browser\lib\net8.0\System.Text.Encodings.Web.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.AssemblyReference.cache
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfoInputs.cache
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.AssemblyInfo.cs
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.csproj.CoreCompileInputs.cache
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\scopedcss\bundle\QuanLyKhachSan.styles.css
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.development.json
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKh.7BBD220C.Up2Date
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\refint\QuanLyKhachSan.dll
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.pdb
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\QuanLyKhachSan.genruntimeconfig.cache
+C:\Users\ASUS\Downloads\cút\Final\QuanLyKhachSan\obj\Debug\net8.0\ref\QuanLyKhachSan.dll
