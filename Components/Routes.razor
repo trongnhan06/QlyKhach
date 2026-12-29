@@ -1,0 +1,22 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+
+        <AuthorizeRouteView RouteData="routeData"
+                            DefaultLayout="typeof(Layout.MainLayout)">
+
+            <NotAuthorized>
+                <p>Bạn chưa đăng nhập hoặc không có quyền truy cập.</p>
+                <a href="/login">Đi đến trang đăng nhập</a>
+            </NotAuthorized>
+
+            <Authorizing>
+                <p>Đang kiểm tra quyền truy cập...</p>
+            </Authorizing>
+
+        </AuthorizeRouteView>
+
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+</Router>

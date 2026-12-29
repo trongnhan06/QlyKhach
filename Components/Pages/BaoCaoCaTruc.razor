@@ -1,0 +1,2841 @@
+@page "/bao-cao-ca-truc"
+@using Microsoft.AspNetCore.Authorization
+@using Radzen
+@using Radzen.Blazor
+@using QuanLyKhachSan.Models
+@using QuanLyKhachSan.Services
+@inherits TrangCoPhanQuyen
+@rendermode InteractiveServer
+@inject DichVuKhachRaVao DuLieuKhach
+@inject DichVuChotCa DuLieuChotCa
+@inject IJSRuntime DichVuJs
+@attribute [Authorize(Policy = "XemBaoCaoCaTruc")]
+
+<PageTitle>Báo cáo & Bàn giao Ca trực - Học viện ANND</PageTitle>
+
+<style>
+    .bc-heading, .bc-panel, .bc-heading *, .bc-panel * {
+        box-sizing: border-box;
+    }
+
+    .bc-heading {
+        background: #fff;
+        border: 1px solid #dbe7df;
+        border-radius: 14px;
+        padding: 22px 24px;
+        margin: 12px 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        box-shadow: 0 5px 20px rgba(15,62,43,.035);
+    }
+
+    .bc-heading-main {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+    }
+
+    .bc-heading-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        background: #e7f3ec;
+        color: #07583d;
+        display: grid;
+        place-items: center;
+        font-size: 25px;
+        flex: none;
+    }
+
+    .bc-breadcrumb {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .09em;
+        color: #177052;
+        margin-bottom: 5px;
+    }
+
+        .bc-breadcrumb span {
+            padding: 0 7px;
+            color: #94aaa0;
+        }
+
+    .bc-heading h1 {
+        font-size: 25px;
+        line-height: 1.25;
+        font-weight: 750;
+        color: #064a36;
+        margin: 0 0 6px;
+    }
+
+    .bc-heading p {
+        font-size: 14px;
+        color: #687f73;
+        margin: 0;
+    }
+
+    .bc-heading-actions {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-shrink: 0;
+    }
+
+    .bc-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border-radius: 8px;
+        padding: 11px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .bc-button-light {
+        background: #fff;
+        border: 1px solid #d7e4dc;
+        color: #245440;
+    }
+
+        .bc-button-light:hover {
+            background: #f0f7f2;
+        }
+
+    .bc-print-button.rz-button {
+        background: #07573f !important;
+        border: 1px solid #07573f !important;
+        border-radius: 8px !important;
+        padding: 10px 17px !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        box-shadow: none !important;
+    }
+
+    .bc-columns {
+        align-items: stretch;
+    }
+
+    .glass-card-pro.bc-panel {
+        background: #fff !important;
+        border: 1px solid #dce8df !important;
+        border-radius: 13px !important;
+        box-shadow: 0 6px 22px rgba(13,62,43,.045) !important;
+        min-width: 0;
+    }
+
+    .bc-panel {
+        padding: 22px 20px;
+    }
+
+    .bc-panel-title {
+        border-bottom: 1px solid #e4ede7;
+        padding-bottom: 16px;
+        margin-bottom: 19px;
+    }
+
+        .bc-panel-title h6 {
+            font-size: 18px !important;
+            color: #084e38 !important;
+            font-weight: 750 !important;
+            line-height: 1.35;
+        }
+
+    .bc-panel .form-label {
+        font-size: 13px !important;
+        color: #315642 !important;
+        font-weight: 700 !important;
+        margin-bottom: 7px !important;
+    }
+
+    .bc-panel .form-control, .bc-panel .form-select {
+        font-size: 14px !important;
+        min-height: 43px !important;
+        border: 1px solid #d7e5dc !important;
+        border-radius: 8px !important;
+        padding: 9px 12px !important;
+        color: #274537 !important;
+        background-color: #fff;
+    }
+
+    .bc-panel textarea.form-control {
+        min-height: 108px !important;
+        line-height: 1.55;
+    }
+
+    .bc-panel .form-control:focus, .bc-panel .form-select:focus {
+        border-color: #17825d !important;
+        box-shadow: 0 0 0 3px rgba(23,130,93,.10) !important;
+    }
+
+    .bc-panel .form-text, .bc-panel .text-muted, .bc-panel .small {
+        font-size: 12.5px !important;
+        line-height: 1.5;
+    }
+
+    .bc-panel .mb-2 {
+        margin-bottom: 16px !important;
+    }
+
+    .bc-panel .app-action-button {
+        border-radius: 8px !important;
+        min-height: 43px !important;
+        font-size: 13px !important;
+        font-weight: 750 !important;
+    }
+
+    .bc-log-header {
+        padding: 0 0 16px;
+    }
+
+    .bc-log-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 17px;
+    }
+
+        .bc-log-title h2 {
+            font-size: 18px;
+            font-weight: 750;
+            color: #084e38;
+            margin: 0 0 4px;
+        }
+
+        .bc-log-title p {
+            font-size: 12.5px;
+            color: #718579;
+            margin: 0;
+        }
+
+    .bc-count {
+        background: #e7f3eb;
+        color: #096242;
+        border-radius: 7px;
+        padding: 8px 11px;
+        font-size: 12px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .bc-filters {
+        display: grid;
+        grid-template-columns: minmax(190px,1.5fr) minmax(135px,1fr) minmax(135px,1fr);
+        gap: 9px;
+    }
+
+        .bc-filters .bc-search {
+            width: 100%;
+            min-width: 0;
+            min-height: 43px !important;
+            font-size: 13px !important;
+            border: 1px solid #d7e5dc !important;
+            border-radius: 8px !important;
+        }
+
+        .bc-filters .form-select {
+            min-width: 0;
+            font-size: 13px !important;
+        }
+
+    .bc-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin-top: 14px;
+        font-size: 12px;
+        color: #617b6b;
+    }
+
+        .bc-summary strong {
+            color: #07573f;
+            font-weight: 800;
+        }
+
+    .bc-summary-alert strong {
+        color: #b42b3c;
+    }
+
+    .bao-cao-nhan-xanh {
+        display: inline-flex;
+        align-items: center;
+        background: #e8f2ed !important;
+        color: #075e43 !important;
+        border: 1px solid #d4e8da;
+        font-weight: 700;
+        white-space: normal;
+    }
+
+    .report-radzen-grid {
+        margin: 0 -20px -22px;
+        min-width: 0;
+    }
+
+        .report-radzen-grid .rz-data-grid-data {
+            min-height: 310px;
+            overflow-x: auto;
+        }
+
+        .report-radzen-grid .rz-grid-table {
+            width: 100%;
+            min-width: 760px;
+            table-layout: fixed;
+        }
+
+            .report-radzen-grid .rz-grid-table thead th {
+                background: #eaf3ed !important;
+                color: #234d3b !important;
+                font-size: 12px !important;
+                font-weight: 750 !important;
+                line-height: 1.4 !important;
+                padding: 13px 9px !important;
+                white-space: normal !important;
+            }
+
+            .report-radzen-grid .rz-grid-table tbody tr {
+                height: auto !important;
+            }
+
+            .report-radzen-grid .rz-grid-table tbody td {
+                font-size: 13px !important;
+                line-height: 1.45 !important;
+                padding: 15px 9px !important;
+                vertical-align: middle !important;
+                overflow-wrap: anywhere;
+                white-space: normal !important;
+                border-color: #e7eee9 !important;
+            }
+
+                .report-radzen-grid .rz-grid-table tbody td .text-truncate {
+                    white-space: normal !important;
+                    overflow: visible !important;
+                    text-overflow: clip !important;
+                    display: block !important;
+                }
+
+                .report-radzen-grid .rz-grid-table tbody td .fw-bold, .report-radzen-grid .rz-grid-table tbody td .fw-semibold {
+                    font-size: 13px !important;
+                    color: #134b36 !important;
+                }
+
+                .report-radzen-grid .rz-grid-table tbody td .small {
+                    font-size: 12px !important;
+                    line-height: 1.55 !important;
+                    margin-top: 3px;
+                }
+
+            .report-radzen-grid .rz-grid-table tbody tr.table-danger td {
+                background: #fff6f4 !important;
+            }
+
+        .report-radzen-grid .rz-paginator {
+            background: #fff !important;
+            padding: 13px 12px !important;
+            border-top: 1px solid #e7eee9;
+            font-size: 12px !important;
+        }
+
+    .print-only-header, .print-only-footer {
+        display: none;
+    }
+
+    @@media(max-width:1250px) {
+        .bc-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .bc-filters {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .bc-search {
+            grid-column: 1/-1;
+        }
+    }
+
+    @@media(max-width:850px) {
+        .bc-heading {
+            padding: 18px;
+        }
+
+            .bc-heading h1 {
+                font-size: 21px;
+            }
+
+        .bc-heading-actions {
+            flex-wrap: wrap;
+        }
+
+        .bc-filters {
+            grid-template-columns: 1fr;
+        }
+
+        .bc-search {
+            grid-column: auto;
+        }
+
+        .bc-panel {
+            padding: 17px;
+        }
+
+        .report-radzen-grid {
+            margin: 0 -17px -17px;
+        }
+    }
+
+    @@media print {
+        .no-print, .rz-paginator {
+            display: none !important;
+        }
+
+        .print-only-header, .print-only-footer {
+            display: block !important;
+        }
+
+        .print-only-header {
+            margin-bottom: 20px;
+        }
+
+        .print-only-footer {
+            margin-top: 24px;
+            page-break-inside: avoid;
+        }
+
+        .bc-panel {
+            box-shadow: none !important;
+            border: 1px solid #999 !important;
+        }
+
+        .report-radzen-grid .rz-data-grid-data {
+            min-height: 0 !important;
+            overflow: visible !important;
+        }
+
+        .report-radzen-grid .rz-grid-table {
+            min-width: 0 !important;
+            width: 100% !important;
+        }
+    }
+
+    .bc-workspace {
+        max-width: 1680px;
+        margin: 0 auto;
+        padding: 20px 22px 34px !important;
+        color: #183e30;
+        font-family: inherit;
+    }
+
+        .bc-workspace .bc-heading {
+            margin: 0 0 20px !important;
+            padding: 23px 27px !important;
+            border: 1px solid #dce8e1 !important;
+            border-radius: 15px !important;
+            box-shadow: 0 4px 18px rgba(14,56,39,.04) !important;
+        }
+
+    .bc-heading-icon {
+        width: 56px;
+        height: 56px;
+        background: #e8f4ed !important;
+        border-radius: 13px !important;
+    }
+
+    .bc-heading h1 {
+        font-size: 26px !important;
+        letter-spacing: -.5px;
+        line-height: 1.28 !important;
+    }
+
+    .bc-breadcrumb {
+        font-size: 12px !important;
+        letter-spacing: .025em !important;
+        color: #5e806e !important;
+    }
+
+    .bc-heading p {
+        font-size: 14px !important;
+        color: #617b6c !important;
+    }
+
+    .bc-work-area {
+        align-items: flex-start !important;
+        --bs-gutter-x: 18px !important;
+        --bs-gutter-y: 18px !important;
+    }
+
+        .bc-work-area > div {
+            min-width: 0;
+        }
+
+    .bc-workspace .glass-card-pro.bc-panel {
+        border: 1px solid #dce7e0 !important;
+        border-radius: 15px !important;
+        box-shadow: 0 5px 22px rgba(13,62,43,.045) !important;
+        background: #fff !important;
+    }
+
+    .bc-form-panel {
+        padding: 24px !important;
+    }
+
+    .bc-log-panel {
+        padding: 0 !important;
+    }
+
+    .bc-panel-title {
+        padding: 0 0 17px !important;
+        margin-bottom: 22px !important;
+    }
+
+        .bc-panel-title h6, .bc-log-title h2 {
+            font-size: 18px !important;
+            letter-spacing: -.15px !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bc-panel-title .rz-icon, .bc-log-title .rz-icon {
+            font-size: 21px;
+            color: #0b6a4b;
+        }
+
+    .bc-form-panel .form-label {
+        font-size: 13.5px !important;
+        color: #254d3b !important;
+        margin-bottom: 8px !important;
+    }
+
+    .bc-form-panel .form-control, .bc-form-panel .form-select {
+        height: 46px !important;
+        min-height: 46px !important;
+        border: 1px solid #d8e4dc !important;
+        background: #fff !important;
+        font-size: 14px !important;
+        border-radius: 9px !important;
+        box-shadow: none !important;
+    }
+
+    .bc-form-panel textarea.form-control {
+        height: 114px !important;
+        line-height: 1.6 !important;
+    }
+
+    .bc-form-panel .mb-2 {
+        margin-bottom: 20px !important;
+    }
+
+    .bc-help-note {
+        font-size: 12px;
+        line-height: 1.5;
+        color: #718579;
+        margin-top: 10px;
+    }
+
+    .bc-shift-time {
+        padding: 10px 12px;
+        background: #f4f8f5;
+        border-radius: 8px;
+        margin-top: 9px !important;
+        color: #426651 !important;
+    }
+
+    .bc-form-panel .bc-submit.rz-button {
+        background: #07583f !important;
+        border-color: #07583f !important;
+        color: white !important;
+        min-height: 48px !important;
+        font-size: 13.5px !important;
+        font-weight: 700 !important;
+        box-shadow: none !important;
+        border-radius: 9px !important;
+    }
+
+        .bc-form-panel .bc-submit.rz-button:hover {
+            background: #064631 !important;
+        }
+
+    .bc-log-header {
+        padding: 23px 23px 20px !important;
+        border-bottom: 1px solid #e4ece6;
+    }
+
+    .bc-log-title {
+        margin-bottom: 19px !important;
+    }
+
+        .bc-log-title h2 {
+            margin-bottom: 6px !important;
+        }
+
+        .bc-log-title p {
+            font-size: 13px !important;
+        }
+
+    .bc-count {
+        font-size: 12.5px !important;
+        border: 1px solid #d5e8dc !important;
+        padding: 9px 13px !important;
+    }
+
+    .bc-filters {
+        grid-template-columns: minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr) !important;
+        gap: 10px !important;
+    }
+
+        .bc-filters .bc-search, .bc-filters .form-select {
+            height: 44px !important;
+            min-height: 44px !important;
+            font-size: 13px !important;
+        }
+
+    .bc-summary {
+        margin-top: 17px !important;
+        padding: 12px 14px !important;
+        border-radius: 9px;
+        background: #f5f9f6;
+        gap: 10px 22px !important;
+        font-size: 12.5px !important;
+    }
+
+    .report-radzen-grid {
+        margin: 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+        .report-radzen-grid .rz-data-grid-data {
+            min-height: 0 !important;
+            overflow-x: auto !important;
+        }
+
+        .report-radzen-grid .rz-grid-table {
+            min-width: 650px !important;
+            width: 100% !important;
+            table-layout: fixed !important;
+        }
+
+            .report-radzen-grid .rz-grid-table thead th {
+                background: #edf4ef !important;
+                color: #285340 !important;
+                font-size: 12px !important;
+                font-weight: 750 !important;
+                padding: 14px 10px !important;
+                white-space: normal !important;
+                overflow-wrap: break-word !important;
+            }
+
+            .report-radzen-grid .rz-grid-table tbody td {
+                font-size: 13px !important;
+                padding: 14px 10px !important;
+                overflow-wrap: break-word !important;
+                word-break: normal !important;
+            }
+
+            .report-radzen-grid .rz-grid-table tbody tr:nth-child(even) td {
+                background: #fbfdfb;
+            }
+
+            .report-radzen-grid .rz-grid-table tbody tr:hover td {
+                background: #f1f8f3 !important;
+            }
+
+            .report-radzen-grid .rz-grid-table tbody td .fw-bold, .report-radzen-grid .rz-grid-table tbody td .fw-semibold {
+                font-size: 13.5px !important;
+            }
+
+            .report-radzen-grid .rz-grid-table tbody td .small {
+                font-size: 12px !important;
+            }
+
+        .report-radzen-grid .rz-data-grid-data td.rz-cell-data:only-child {
+            padding: 46px 18px !important;
+            text-align: center !important;
+            color: #657b6e !important;
+            font-size: 14px !important;
+        }
+
+        .report-radzen-grid .rz-paginator {
+            padding: 14px 17px !important;
+        }
+
+    @@media (max-width:1400px) {
+        .bc-workspace {
+            padding: 15px !important;
+        }
+
+        .bc-form-panel {
+            padding: 19px !important;
+        }
+
+        .bc-log-header {
+            padding: 19px !important;
+        }
+
+        .bc-filters {
+            grid-template-columns: 1fr 1fr !important;
+        }
+
+            .bc-filters .bc-search {
+                grid-column: 1/-1;
+            }
+    }
+
+    @@media (max-width:1199px) {
+        .bc-work-area > div {
+            width: 100% !important;
+        }
+
+        .bc-filters {
+            grid-template-columns: minmax(0,1.5fr) 1fr 1fr !important;
+        }
+
+            .bc-filters .bc-search {
+                grid-column: auto;
+            }
+    }
+
+    @@media (max-width:700px) {
+        .bc-workspace {
+            padding: 10px !important;
+        }
+
+            .bc-workspace .bc-heading {
+                padding: 18px !important;
+            }
+
+        .bc-heading h1 {
+            font-size: 21px !important;
+        }
+
+        .bc-filters {
+            grid-template-columns: 1fr !important;
+        }
+
+            .bc-filters .bc-search {
+                grid-column: auto;
+            }
+
+        .bc-log-header {
+            padding: 16px !important;
+        }
+
+        .bc-form-panel {
+            padding: 17px !important;
+        }
+
+        .bc-heading-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+    }
+
+    @@media print {
+        .bc-workspace {
+            padding: 0 !important;
+        }
+
+        .bc-work-area > div {
+            width: 100% !important;
+        }
+
+        .bc-log-panel {
+            break-inside: auto;
+        }
+
+        .report-radzen-grid .rz-grid-table {
+            min-width: 0 !important;
+        }
+    }
+
+    .bc-card-pending {
+        margin-top: 18px;
+        border: 1px solid #d9e6df;
+        border-radius: 12px;
+        background: #f8fbf9;
+        overflow: hidden;
+    }
+
+    .bc-card-pending-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 15px 16px;
+        background: #eef5f0;
+        border-bottom: 1px solid #dce9e0;
+    }
+
+    .bc-card-pending-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        color: #154b37;
+        font-size: 13.5px;
+        font-weight: 750;
+        line-height: 1.4;
+    }
+
+        .bc-card-pending-title .rz-icon {
+            font-size: 20px;
+            color: #0a6b4b;
+            flex: none;
+        }
+
+    .bc-card-pending-count {
+        flex: none;
+        padding: 5px 9px;
+        border-radius: 7px;
+        background: #fff;
+        color: #14583d;
+        border: 1px solid #cfe2d5;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .bc-card-pending-body {
+        padding: 13px 15px 15px;
+    }
+
+    .bc-card-pending-help {
+        margin: 0 0 12px;
+        color: #667d70;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .bc-card-pending-list {
+        display: grid;
+        grid-template-columns: minmax(0,1fr);
+        gap: 7px;
+    }
+
+    .bc-card-pending-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 11px;
+        background: #fff;
+        border: 1px solid #e0eae3;
+        border-radius: 8px;
+        min-width: 0;
+    }
+
+    .bc-card-pending-code {
+        flex: none;
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #086346;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .bc-card-pending-person {
+        min-width: 0;
+        font-size: 12.5px;
+        color: #3e584a;
+        overflow-wrap: anywhere;
+    }
+
+    .bc-card-pending-more {
+        margin-top: 9px;
+        border-top: 1px solid #e1ebe4;
+        padding-top: 9px;
+    }
+
+        .bc-card-pending-more summary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            color: #075d43;
+            font-weight: 750;
+            font-size: 12.5px;
+            padding: 7px 0;
+            list-style: none;
+        }
+
+            .bc-card-pending-more summary::-webkit-details-marker {
+                display: none;
+            }
+
+            .bc-card-pending-more summary::after {
+                content: '⌄';
+                font-size: 17px;
+                line-height: 1;
+            }
+
+        .bc-card-pending-more[open] summary::after {
+            transform: rotate(180deg);
+        }
+
+        .bc-card-pending-more .bc-card-pending-list {
+            margin-top: 8px;
+        }
+
+    @@media print {
+        .bc-card-pending-more .bc-card-pending-list {
+            display: grid !important;
+        }
+
+        .bc-card-pending-more summary {
+            display: none;
+        }
+    }
+
+    .bc-workspace {
+        max-width: 1720px;
+        padding: 22px 24px 40px !important;
+    }
+
+        .bc-workspace .bc-heading {
+            background: linear-gradient(110deg,#ffffff 60%,#f5faf7) !important;
+            border-radius: 16px !important;
+        }
+
+    .bc-work-area {
+        --bs-gutter-x: 20px !important;
+        --bs-gutter-y: 20px !important;
+    }
+
+    .bc-workspace .glass-card-pro.bc-panel {
+        border-radius: 16px !important;
+        box-shadow: 0 3px 16px rgba(11,65,44,.045) !important;
+    }
+
+    .bc-form-panel {
+        padding: 24px !important;
+    }
+
+    .bc-panel-title h6, .bc-log-title h2 {
+        font-size: 17px !important;
+    }
+
+    .bc-form-panel .form-control, .bc-form-panel .form-select {
+        transition: border-color .15s ease,box-shadow .15s ease;
+    }
+
+    .bc-form-panel textarea.form-control {
+        height: 120px !important;
+        resize: vertical;
+    }
+
+    .bc-section-caption {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .035em;
+        color: #547363;
+        margin: 24px 0 11px;
+    }
+
+        .bc-section-caption::after {
+            content: '';
+            height: 1px;
+            background: #e1ebe5;
+            flex: 1;
+        }
+
+    .bc-pending-panel {
+        margin-top: 20px;
+        background: #fff;
+        border: 1px solid #dbe8e0;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .bc-pending-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 15px;
+        background: #f3f8f5;
+        border-bottom: 1px solid #e0eae3;
+    }
+
+    .bc-pending-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #154b38;
+        font-size: 13.5px;
+        font-weight: 750;
+    }
+
+        .bc-pending-title .rz-icon {
+            font-size: 19px;
+            color: #176b50;
+        }
+
+    .bc-pending-total {
+        border-radius: 7px;
+        padding: 5px 9px;
+        background: #e0eee6;
+        color: #075b3f;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .bc-pending-description {
+        padding: 12px 15px 4px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #697f72;
+    }
+
+    .bc-pending-rows {
+        padding: 6px 12px 12px;
+        display: grid;
+        grid-template-columns: minmax(0,1fr);
+        gap: 0;
+    }
+
+    .bc-pending-row {
+        display: grid;
+        grid-template-columns: 78px minmax(0,1fr);
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+        padding: 10px 4px;
+        border-bottom: 1px solid #edf1ee;
+    }
+
+        .bc-pending-row:last-child {
+            border-bottom: 0;
+        }
+
+    .bc-pending-code {
+        font-size: 12px;
+        font-weight: 800;
+        color: #0a6548;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .bc-pending-name {
+        font-size: 12.5px;
+        color: #2d4d3c;
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+
+    .bc-pending-extra {
+        border-top: 1px solid #e5ede7;
+        margin: 0 15px 12px;
+    }
+
+        .bc-pending-extra summary {
+            padding: 11px 0;
+            cursor: pointer;
+            color: #086447;
+            font-size: 12.5px;
+            font-weight: 750;
+        }
+
+        .bc-pending-extra .bc-pending-rows {
+            padding: 0;
+        }
+
+    .bc-category {
+        border: 1px solid #e1ebe4;
+        border-radius: 11px;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .bc-category-row {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) auto;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 12px;
+        border-bottom: 1px solid #edf1ee;
+    }
+
+        .bc-category-row:last-child {
+            border-bottom: 0;
+        }
+
+    .bc-category-name {
+        min-width: 0;
+        color: #365645;
+        font-size: 12.5px;
+        line-height: 1.45;
+    }
+
+    .bc-category-metrics {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+    }
+
+    .bc-category-total {
+        color: #385a49;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .bc-category-active {
+        background: #eaf4ee;
+        color: #0c6547;
+        border-radius: 6px;
+        padding: 5px 7px;
+        font-size: 11px;
+        font-weight: 750;
+    }
+
+    .bc-summary {
+        display: grid !important;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 9px !important;
+        background: transparent !important;
+        padding: 0 !important;
+    }
+
+    .bc-summary-item {
+        padding: 12px 10px;
+        border: 1px solid #e1ebe5;
+        border-radius: 9px;
+        background: #f8fbf9;
+        min-width: 0;
+    }
+
+        .bc-summary-item .bc-summary-label {
+            display: block;
+            color: #668071;
+            font-size: 11.5px;
+            margin-bottom: 5px;
+        }
+
+        .bc-summary-item strong {
+            font-size: 19px !important;
+            font-weight: 800 !important;
+            line-height: 1.1;
+        }
+
+        .bc-summary-item.bc-summary-alert {
+            background: #fff8f7;
+            border-color: #f1dedb;
+        }
+
+            .bc-summary-item.bc-summary-alert strong {
+                color: #b92c3d !important;
+            }
+
+    .report-radzen-grid .rz-grid-table {
+        min-width: 700px !important;
+    }
+
+        .report-radzen-grid .rz-grid-table thead th {
+            font-size: 12px !important;
+            padding: 14px 11px !important;
+        }
+
+        .report-radzen-grid .rz-grid-table tbody td {
+            padding: 15px 11px !important;
+        }
+
+            .report-radzen-grid .rz-grid-table tbody td .text-truncate {
+                overflow-wrap: break-word !important;
+            }
+
+    .bc-form-panel .bc-submit.rz-button {
+        width: 100% !important;
+        min-height: 46px !important;
+        height: auto !important;
+        padding: 11px 12px !important;
+        background: #07583f !important;
+        border: 1px solid #07583f !important;
+        border-radius: 9px !important;
+        box-shadow: none !important;
+        color: #fff !important;
+        font-size: 12.5px !important;
+        font-weight: 650 !important;
+        letter-spacing: 0 !important;
+        text-transform: none !important;
+        transition: background .2s ease !important;
+    }
+
+        .bc-form-panel .bc-submit.rz-button:hover {
+            background: #064631 !important;
+        }
+
+    .bc-form-panel .bc-submit .rz-button-box {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
+    }
+
+    .bc-form-panel .bc-submit .rz-button-text {
+        white-space: nowrap !important;
+        line-height: 1.3 !important;
+    }
+
+    .bc-form-panel .bc-submit .rz-button-icon-left {
+        font-size: 18px !important;
+        margin: 0 !important;
+    }
+
+    @@media(max-width:1450px) {
+        .bc-summary {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+    }
+
+    @@media(max-width:1199px) {
+        .bc-summary {
+            grid-template-columns: repeat(4,minmax(0,1fr));
+        }
+    }
+
+    @@media(max-width:680px) {
+        .bc-workspace {
+            padding: 10px !important;
+        }
+
+        .bc-summary {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+
+        .bc-category-row {
+            grid-template-columns: minmax(0,1fr);
+            gap: 6px;
+        }
+    }
+
+    @@media print {
+        .bc-pending-extra .bc-pending-rows {
+            display: grid !important;
+        }
+
+        .bc-pending-extra summary {
+            display: none;
+        }
+
+        .bc-summary-item {
+            border: 1px solid #aaa;
+        }
+    }
+
+    .bc-workspace {
+        max-width: 1720px;
+        padding: 16px 20px 32px !important;
+        font-family: "Segoe UI", Inter, system-ui, sans-serif;
+        font-size: 14px;
+        color: #203d31;
+    }
+
+        .bc-workspace .bc-heading {
+            margin: 0 0 14px !important;
+            min-height: 84px;
+            padding: 14px 20px !important;
+            background: #fff !important;
+            border: 1px solid #dce7df !important;
+            border-left: 4px solid #087250 !important;
+            border-radius: 10px !important;
+            box-shadow: 0 2px 10px rgba(22,66,45,.035) !important;
+        }
+
+    .bc-heading-main {
+        gap: 12px !important;
+    }
+
+    .bc-heading-icon {
+        width: 43px !important;
+        height: 43px !important;
+        border-radius: 9px !important;
+        background: #eaf4ed !important;
+        font-size: 21px !important;
+    }
+
+    .bc-breadcrumb {
+        font-size: 10.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: .055em !important;
+        margin-bottom: 3px !important;
+    }
+
+    .bc-heading h1 {
+        font-size: 21px !important;
+        line-height: 1.25 !important;
+        letter-spacing: -.35px !important;
+        font-weight: 750 !important;
+        margin: 0 0 3px !important;
+    }
+
+    .bc-heading p {
+        font-size: 12.5px !important;
+        line-height: 1.4 !important;
+    }
+
+    .bc-heading-actions {
+        gap: 8px !important;
+    }
+
+    .bc-button {
+        min-height: 37px;
+        padding: 8px 12px !important;
+        font-size: 12.5px !important;
+        border-radius: 7px !important;
+    }
+
+    .bc-print-button.rz-button {
+        min-height: 37px !important;
+        padding: 8px 14px !important;
+        border-radius: 7px !important;
+        font-size: 12.5px !important;
+    }
+
+    .bc-work-area {
+        --bs-gutter-x: 14px !important;
+        --bs-gutter-y: 14px !important;
+        align-items: start !important;
+    }
+
+    .bc-workspace .glass-card-pro.bc-panel {
+        border-radius: 10px !important;
+        box-shadow: 0 2px 12px rgba(16,56,37,.035) !important;
+        border: 1px solid #dce7df !important;
+    }
+
+    .bc-form-panel {
+        padding: 18px !important;
+    }
+
+    .bc-log-panel {
+        padding: 0 !important;
+    }
+
+    .bc-panel-title {
+        padding-bottom: 12px !important;
+        margin-bottom: 14px !important;
+    }
+
+        .bc-panel-title h6, .bc-log-title h2 {
+            font-size: 15px !important;
+            line-height: 1.35 !important;
+            font-weight: 750 !important;
+            letter-spacing: -.1px !important;
+        }
+
+        .bc-panel-title .rz-icon, .bc-log-title .rz-icon {
+            font-size: 19px !important;
+        }
+
+    .bc-form-panel .form-label {
+        font-size: 12.5px !important;
+        font-weight: 650 !important;
+        margin-bottom: 5px !important;
+    }
+
+    .bc-form-panel .form-control, .bc-form-panel .form-select {
+        height: 39px !important;
+        min-height: 39px !important;
+        padding: 7px 10px !important;
+        font-size: 13px !important;
+        border-radius: 7px !important;
+    }
+
+    .bc-form-panel textarea.form-control {
+        height: 91px !important;
+        min-height: 91px !important;
+        resize: vertical;
+    }
+
+    .bc-form-panel .mb-2 {
+        margin-bottom: 13px !important;
+    }
+
+    .bc-help-note {
+        font-size: 11.5px !important;
+        margin-top: 7px !important;
+    }
+
+    .bc-shift-time {
+        padding: 8px 10px !important;
+        font-size: 11.5px !important;
+    }
+
+    .bc-section-caption {
+        margin: 18px 0 9px !important;
+        font-size: 11px !important;
+    }
+
+    .bc-category-row {
+        padding: 9px 10px !important;
+    }
+
+    .bc-category-name, .bc-category-total {
+        font-size: 12px !important;
+    }
+
+    .bc-pending-panel {
+        margin-top: 14px !important;
+    }
+
+    .bc-form-panel .bc-submit.rz-button {
+        min-height: 42px !important;
+        font-size: 13px !important;
+    }
+
+    .bc-log-header {
+        padding: 17px 18px 14px !important;
+    }
+
+    .bc-log-title {
+        margin-bottom: 13px !important;
+    }
+
+        .bc-log-title p {
+            font-size: 12px !important;
+        }
+
+    .bc-count {
+        padding: 6px 10px !important;
+        font-size: 11.5px !important;
+        border-radius: 6px !important;
+    }
+
+    .bc-filters {
+        grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) !important;
+        gap: 8px !important;
+    }
+
+        .bc-filters .bc-search, .bc-filters .form-select {
+            height: 39px !important;
+            min-height: 39px !important;
+            font-size: 12px !important;
+            border-radius: 7px !important;
+        }
+
+    .bc-summary {
+        display: grid !important;
+        grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+        gap: 7px !important;
+        margin-top: 11px !important;
+    }
+
+    .bc-summary-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 9px 10px !important;
+        border-radius: 7px !important;
+        background: #f8faf8 !important;
+    }
+
+        .bc-summary-item .bc-summary-label {
+            margin: 0 !important;
+            font-size: 11px !important;
+            line-height: 1.25 !important;
+        }
+
+        .bc-summary-item strong {
+            font-size: 17px !important;
+            flex: none;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .bc-summary-item.bc-summary-alert {
+            background: #fff4f3 !important;
+            border-color: #f1cfcf !important;
+        }
+
+    .report-radzen-grid .rz-grid-table {
+        min-width: 690px !important;
+    }
+
+        .report-radzen-grid .rz-grid-table thead th {
+            padding: 11px 9px !important;
+            font-size: 11.5px !important;
+            background: #f0f5f1 !important;
+        }
+
+        .report-radzen-grid .rz-grid-table tbody td {
+            padding: 11px 9px !important;
+            font-size: 12.5px !important;
+            line-height: 1.4 !important;
+        }
+
+            .report-radzen-grid .rz-grid-table tbody td .fw-bold, .report-radzen-grid .rz-grid-table tbody td .fw-semibold {
+                font-size: 12.5px !important;
+            }
+
+            .report-radzen-grid .rz-grid-table tbody td .small {
+                font-size: 11.5px !important;
+            }
+
+    .report-radzen-grid .rz-paginator {
+        padding: 10px 14px !important;
+    }
+
+    @@media (min-width:1200px) {
+        .bc-work-area > .col-xl-4 {
+            flex: 0 0 35%;
+            max-width: 35%;
+        }
+
+        .bc-work-area > .col-xl-8 {
+            flex: 0 0 65%;
+            max-width: 65%;
+        }
+    }
+
+    @@media (max-width:1450px) {
+        .bc-filters {
+            grid-template-columns: 1fr 1fr !important;
+        }
+
+            .bc-filters .bc-search {
+                grid-column: 1/-1 !important;
+            }
+
+        .bc-summary {
+            grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+        }
+    }
+
+    @@media (max-width:1199px) {
+        .bc-work-area > .col-xl-4, .bc-work-area > .col-xl-8 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+
+        .bc-summary {
+            grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+        }
+    }
+
+    @@media (max-width:720px) {
+        .bc-workspace {
+            padding: 10px !important;
+        }
+
+            .bc-workspace .bc-heading {
+                padding: 13px !important;
+            }
+
+        .bc-heading h1 {
+            font-size: 18px !important;
+        }
+
+        .bc-heading-actions {
+            width: 100%;
+        }
+
+        .bc-filters {
+            grid-template-columns: 1fr !important;
+        }
+
+            .bc-filters .bc-search {
+                grid-column: auto !important;
+            }
+
+        .bc-summary {
+            grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+        }
+    }
+
+    @@media print {
+        .bc-workspace {
+            padding: 0 !important;
+        }
+
+        .bc-work-area > .col-xl-4, .bc-work-area > .col-xl-8 {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+        }
+
+        .bc-summary {
+            display: none !important;
+        }
+
+        .bc-form-panel, .bc-log-header {
+            padding: 12px !important;
+        }
+
+        .report-radzen-grid .rz-grid-table {
+            min-width: 0 !important;
+        }
+    }
+
+    .bc-workspace {
+        color: #183b2d !important;
+        font-size: 14px !important;
+    }
+
+        .bc-workspace .bc-heading h1 {
+            color: #06432f !important;
+            font-size: 23px !important;
+            font-weight: 800 !important;
+            letter-spacing: -.35px !important;
+        }
+
+        .bc-workspace .bc-heading p {
+            color: #496757 !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+        }
+
+        .bc-workspace .bc-breadcrumb {
+            color: #38634d !important;
+            font-size: 12px !important;
+            font-weight: 750 !important;
+        }
+
+        .bc-workspace .bc-panel-title h6, .bc-workspace .bc-log-title h2 {
+            color: #074832 !important;
+            font-size: 16px !important;
+            font-weight: 800 !important;
+        }
+
+        .bc-workspace .bc-log-title p, .bc-workspace .bc-help-note, .bc-workspace .bc-pending-description {
+            color: #4c6658 !important;
+            font-size: 13px !important;
+            line-height: 1.5 !important;
+        }
+
+        .bc-workspace .form-label, .bc-workspace .bc-form-panel .form-label {
+            color: #173f2e !important;
+            font-size: 13.5px !important;
+            font-weight: 750 !important;
+        }
+
+        .bc-workspace .form-control, .bc-workspace .form-select, .bc-workspace .bc-search, .bc-workspace .rz-textbox {
+            color: #193d2d !important;
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
+        }
+
+            .bc-workspace .form-control::placeholder, .bc-workspace .rz-textbox::placeholder {
+                color: #60766a !important;
+                opacity: 1 !important;
+            }
+
+        .bc-workspace .bc-shift-time {
+            color: #355b45 !important;
+            background: #edf5ef !important;
+            font-size: 12.5px !important;
+            font-weight: 550 !important;
+        }
+
+        .bc-workspace .form-text, .bc-workspace .text-muted, .bc-workspace .small {
+            color: #526d5c !important;
+        }
+
+        .bc-workspace .bc-section-caption {
+            color: #24563d !important;
+            font-size: 12.5px !important;
+            font-weight: 800 !important;
+        }
+
+        .bc-workspace .bc-summary-item {
+            background: #f3f8f4 !important;
+            border-color: #d6e5da !important;
+            padding: 11px 12px !important;
+        }
+
+            .bc-workspace .bc-summary-item .bc-summary-label {
+                color: #355b46 !important;
+                font-size: 12.5px !important;
+                font-weight: 650 !important;
+            }
+
+            .bc-workspace .bc-summary-item strong {
+                color: #07563a !important;
+                font-size: 21px !important;
+                font-weight: 850 !important;
+            }
+
+            .bc-workspace .bc-summary-item.bc-summary-alert {
+                background: #fff0f0 !important;
+                border-color: #f2bfc4 !important;
+            }
+
+                .bc-workspace .bc-summary-item.bc-summary-alert .bc-summary-label, .bc-workspace .bc-summary-item.bc-summary-alert strong {
+                    color: #b42336 !important;
+                }
+
+        .bc-workspace .bc-count {
+            color: #075338 !important;
+            font-size: 12.5px !important;
+            font-weight: 800 !important;
+        }
+
+        .bc-workspace .report-radzen-grid .rz-grid-table thead th {
+            color: #173c2b !important;
+            font-size: 13px !important;
+            font-weight: 800 !important;
+            background: #e7f0e9 !important;
+        }
+
+        .bc-workspace .report-radzen-grid .rz-grid-table tbody td {
+            color: #203f30 !important;
+            font-size: 13.5px !important;
+        }
+
+            .bc-workspace .report-radzen-grid .rz-grid-table tbody td .fw-bold, .bc-workspace .report-radzen-grid .rz-grid-table tbody td .fw-semibold {
+                color: #06472f !important;
+                font-size: 13.5px !important;
+            }
+
+        .bc-workspace .report-radzen-grid .rz-data-grid-data td.rz-cell-data:only-child {
+            color: #355846 !important;
+            font-size: 13.5px !important;
+        }
+
+        .bc-workspace .bc-button, .bc-workspace .bc-print-button.rz-button, .bc-workspace .bc-submit.rz-button {
+            font-size: 13.5px !important;
+            font-weight: 750 !important;
+        }
+
+        .bc-workspace a:focus-visible, .bc-workspace button:focus-visible, .bc-workspace input:focus-visible, .bc-workspace select:focus-visible {
+            outline: 2px solid #0b7854 !important;
+            outline-offset: 2px;
+        }
+
+    @@media (max-width: 700px) {
+        .bc-workspace .bc-heading h1 {
+            font-size: 20px !important;
+        }
+
+        .bc-workspace .bc-summary-item strong {
+            font-size: 19px !important;
+        }
+    }
+
+    @@media print {
+        .bc-workspace, .bc-workspace .text-muted, .bc-workspace .small {
+            color: #111 !important;
+        }
+    }
+
+    .bc-workspace .bc-page-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 10px;
+        color: #64776b;
+        font-size: 12px;
+        font-weight: 550;
+    }
+
+        .bc-workspace .bc-page-breadcrumb a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #54715f;
+            text-decoration: none;
+        }
+
+        .bc-workspace .bc-page-breadcrumb .rz-icon {
+            font-size: 17px;
+        }
+
+        .bc-workspace .bc-page-breadcrumb strong {
+            color: #285c42;
+            font-weight: 650;
+        }
+
+    .bc-workspace .bc-heading.bc-unified-heading {
+        min-height: 88px;
+        margin: 0 0 17px !important;
+        padding: 17px 20px !important;
+        border: 1px solid #dce8df !important;
+        border-left: 1px solid #dce8df !important;
+        border-radius: 12px !important;
+        background: #fff !important;
+        box-shadow: 0 3px 12px rgba(13,62,43,.035) !important;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+    }
+
+    .bc-workspace .bc-unified-heading .bc-heading-main {
+        gap: 14px !important;
+    }
+
+    .bc-workspace .bc-unified-heading .bc-heading-icon {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 10px !important;
+        background: #e8f3eb !important;
+        color: #0a6547 !important;
+        font-size: 22px !important;
+    }
+
+    .bc-workspace .bc-unified-heading h1 {
+        font-size: 22px !important;
+        color: #273c32 !important;
+        line-height: 1.3 !important;
+        font-weight: 750 !important;
+        margin: 0 0 4px !important;
+    }
+
+    .bc-workspace .bc-unified-heading p {
+        font-size: 13px !important;
+        color: #718176 !important;
+        font-weight: 400 !important;
+        line-height: 1.45 !important;
+        margin: 0 !important;
+    }
+
+    .bc-workspace .bc-unified-heading .bc-heading-actions {
+        gap: 8px !important;
+    }
+
+    .bc-workspace .bc-back-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border: 1px solid #bfd8c8;
+        background: #fff;
+        color: #176546;
+        text-decoration: none;
+        white-space: nowrap;
+        border-radius: 8px !important;
+        min-height: 37px;
+        padding: 8px 12px !important;
+        font-size: 12.5px !important;
+        font-weight: 650 !important;
+    }
+
+        .bc-workspace .bc-back-button:hover {
+            background: #f0f7f2;
+            color: #0c5238;
+        }
+
+    @@media (max-width: 1100px) {
+        .bc-workspace .bc-heading.bc-unified-heading {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .bc-workspace .bc-unified-heading .bc-heading-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .bc-workspace .bc-heading.bc-unified-heading {
+            padding: 14px !important;
+        }
+
+        .bc-workspace .bc-unified-heading h1 {
+            font-size: 19px !important;
+        }
+    }
+
+    @@media print {
+        .bc-page-breadcrumb, .bc-unified-heading {
+            display: none !important;
+        }
+    }
+
+    .bc-workspace {
+        font-family: "Segoe UI", Arial, sans-serif !important;
+        font-size: 14px !important;
+        font-weight: 400 !important;
+        color: #263e33 !important;
+        padding: 18px 20px 32px !important;
+    }
+
+        .bc-workspace .bc-page-breadcrumb,
+        .bc-workspace .bc-page-breadcrumb a {
+            font-size: 13px !important;
+            font-weight: 400 !important;
+            color: #65796e !important;
+        }
+
+            .bc-workspace .bc-page-breadcrumb strong {
+                color: #405e4d !important;
+                font-weight: 500 !important;
+            }
+
+        .bc-workspace .bc-heading.bc-unified-heading {
+            background: #fff !important;
+            border: 1px solid #dbe6df !important;
+            border-radius: 9px !important;
+            box-shadow: none !important;
+            padding: 17px 19px !important;
+            min-height: 80px !important;
+            margin-bottom: 15px !important;
+        }
+
+        .bc-workspace .bc-unified-heading h1 {
+            font-size: 22px !important;
+            line-height: 1.3 !important;
+            font-weight: 600 !important;
+            letter-spacing: 0 !important;
+            color: #203b2f !important;
+        }
+
+        .bc-workspace .bc-unified-heading p {
+            font-size: 13px !important;
+            font-weight: 400 !important;
+            color: #718278 !important;
+        }
+
+        .bc-workspace .bc-heading-icon {
+            background: #eaf3ed !important;
+            color: #075c42 !important;
+        }
+
+        .bc-workspace .glass-card-pro.bc-panel {
+            background: #fff !important;
+            border: 1px solid #dce6df !important;
+            border-radius: 9px !important;
+            box-shadow: none !important;
+        }
+
+        .bc-workspace .bc-panel-title h6,
+        .bc-workspace .bc-log-title h2 {
+            font-size: 18px !important;
+            line-height: 1.4 !important;
+            font-weight: 600 !important;
+            letter-spacing: 0 !important;
+            color: #173e2e !important;
+        }
+
+        .bc-workspace .bc-log-title p,
+        .bc-workspace .bc-help-note,
+        .bc-workspace .bc-pending-description,
+        .bc-workspace .form-text,
+        .bc-workspace .text-muted,
+        .bc-workspace .small {
+            color: #718378 !important;
+            font-size: 12.5px !important;
+            font-weight: 400 !important;
+            line-height: 1.5 !important;
+        }
+
+        .bc-workspace .bc-form-panel .form-label {
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: #284a39 !important;
+        }
+
+        .bc-workspace .form-control,
+        .bc-workspace .form-select,
+        .bc-workspace .bc-search,
+        .bc-workspace .rz-textbox,
+        .bc-workspace .bc-filters .bc-search,
+        .bc-workspace .bc-filters .form-select {
+            font-family: inherit !important;
+            font-size: 14px !important;
+            font-weight: 400 !important;
+            color: #294638 !important;
+            background-color: #fff !important;
+            border-color: #d7e3da !important;
+            border-radius: 6px !important;
+            min-height: 40px !important;
+        }
+
+        .bc-workspace input::placeholder,
+        .bc-workspace textarea::placeholder {
+            color: #829087 !important;
+            opacity: 1 !important;
+        }
+
+        .bc-workspace .bc-summary-item {
+            background: #f7faf8 !important;
+            border: 1px solid #dce7df !important;
+            border-radius: 6px !important;
+        }
+
+            .bc-workspace .bc-summary-item .bc-summary-label {
+                font-size: 12px !important;
+                font-weight: 500 !important;
+                color: #476452 !important;
+            }
+
+            .bc-workspace .bc-summary-item strong {
+                font-size: 20px !important;
+                font-weight: 700 !important;
+                color: #006a49 !important;
+            }
+
+            .bc-workspace .bc-summary-item.bc-summary-alert {
+                background: #fff3f3 !important;
+                border-color: #efc9cf !important;
+            }
+
+                .bc-workspace .bc-summary-item.bc-summary-alert strong,
+                .bc-workspace .bc-summary-item.bc-summary-alert .bc-summary-label {
+                    color: #b42336 !important;
+                }
+
+        .bc-workspace .bc-count {
+            background: #e8f3eb !important;
+            color: #006b49 !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+        }
+
+        .bc-workspace .bc-log-header {
+            border-bottom: 1px solid #e2e9e4 !important;
+        }
+
+        .bc-workspace .report-radzen-grid .rz-grid-table thead th {
+            background: #eef2ef !important;
+            color: #1d2922 !important;
+            font-family: inherit !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            padding: 15px 11px !important;
+            border-color: #dce5df !important;
+        }
+
+        .bc-workspace .report-radzen-grid .rz-grid-table tbody td {
+            background: #fff;
+            color: #294638 !important;
+            font-family: inherit !important;
+            font-size: 14px !important;
+            font-weight: 400 !important;
+            line-height: 1.55 !important;
+            padding: 16px 11px !important;
+            border-color: #e5ece7 !important;
+        }
+
+        .bc-workspace .report-radzen-grid .rz-grid-table tbody tr:nth-child(even) td {
+            background: #f8fbf9 !important;
+        }
+
+        .bc-workspace .report-radzen-grid .rz-grid-table tbody tr:hover td {
+            background: #f1f7f3 !important;
+        }
+
+        .bc-workspace .report-radzen-grid .rz-grid-table tbody td .fw-bold,
+        .bc-workspace .report-radzen-grid .rz-grid-table tbody td .fw-semibold {
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            color: #183e2e !important;
+        }
+
+        .bc-workspace .report-radzen-grid .rz-grid-table tbody td .small {
+            font-size: 12px !important;
+            font-weight: 400 !important;
+            color: #74867a !important;
+        }
+
+        .bc-workspace .report-radzen-grid .rz-grid-table tbody td .text-success,
+        .bc-workspace .report-radzen-grid .rz-grid-table tbody td a {
+            color: #006b49 !important;
+        }
+
+        .bc-workspace .bc-button,
+        .bc-workspace .bc-back-button,
+        .bc-workspace .bc-print-button.rz-button,
+        .bc-workspace .bc-submit.rz-button {
+            font-family: inherit !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            border-radius: 6px !important;
+            letter-spacing: 0 !important;
+        }
+
+        .bc-workspace .bc-print-button.rz-button,
+        .bc-workspace .bc-submit.rz-button {
+            background: #07583f !important;
+            border-color: #07583f !important;
+            color: #fff !important;
+        }
+
+        .bc-workspace .bc-button-light,
+        .bc-workspace .bc-back-button {
+            background: #fff !important;
+            border-color: #d5e2d8 !important;
+            color: #17583f !important;
+        }
+
+        .bc-workspace .bc-category-name,
+        .bc-workspace .bc-pending-name {
+            color: #39594a !important;
+            font-weight: 400 !important;
+        }
+
+    @@media (max-width: 720px) {
+        .bc-workspace {
+            padding: 10px !important;
+        }
+
+            .bc-workspace .bc-unified-heading h1 {
+                font-size: 19px !important;
+            }
+
+            .bc-workspace .bc-summary-item strong {
+                font-size: 18px !important;
+            }
+    }
+
+    @@media print {
+        .bc-workspace .report-radzen-grid .rz-grid-table thead th,
+        .bc-workspace .report-radzen-grid .rz-grid-table tbody td {
+            color: #111 !important;
+            background: #fff !important;
+        }
+    }
+</style>
+
+<div class="container-fluid py-2 bc-workspace">
+    <!-- Tiêu đề quốc hiệu hiển thị khi in biên bản -->
+    <div class="print-only-header text-center">
+        <div class="row">
+            <div class="col-6">
+                <div class="fw-bold text-uppercase">BỘ CÔNG AN</div>
+                <div class="fw-bold text-uppercase">HỌC VIỆN AN NINH NHÂN DÂN</div>
+                <hr style="width: 120px; margin: 4px auto;" />
+            </div>
+            <div class="col-6">
+                <div class="fw-bold text-uppercase">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+                <div class="fw-bold">Độc lập - Tự do - Hạnh phúc</div>
+                <hr style="width: 150px; margin: 4px auto;" />
+            </div>
+        </div>
+        <h4 class="fw-bold mt-3 mb-1">BIÊN BẢN BÀN GIAO CA TRỰC CỔNG KIỂM SOÁT AN NINH</h4>
+        <div class="small">
+            Thời điểm lập biên bản: @(IsDaChotCa? ThoiDiemChotCa.ToString("HH:mm - dd/MM/yyyy") : DateTime.Now.ToString("HH:mm - dd/MM/yyyy"))
+        </div>
+    </div>
+
+    <!-- Header trang -->
+    <nav class="bc-page-breadcrumb no-print" aria-label="Đường dẫn trang">
+        <a href="/tong-quan"><RadzenIcon Icon="home" /> <span>Thống kê</span></a>
+        <span aria-hidden="true">›</span>
+        <strong>Báo cáo và bàn giao ca trực</strong>
+    </nav>
+    <header class="bc-heading bc-unified-heading no-print">
+        <div class="bc-heading-main">
+            <div class="bc-heading-icon"><RadzenIcon Icon="assignment" /></div>
+            <div>
+                <h1>Báo cáo và bàn giao ca trực</h1>
+            </div>
+        </div>
+        <div class="bc-heading-actions">
+            <button type="button" class="bc-button bc-button-light" @onclick="DatLaiBoLoc">
+                <RadzenIcon Icon="refresh" /> Đặt lại bộ lọc
+            </button>
+            <RadzenButton Text="In biên bản"
+                          Icon="print"
+                          ButtonStyle="ButtonStyle.Primary"
+                          class="bc-print-button"
+                          Click="@InBienBanCaTruc" />
+            <a class="bc-button bc-back-button" href="/tong-quan">
+                <RadzenIcon Icon="arrow_back" /> Về tổng quan
+            </a>
+        </div>
+    </header>
+
+    <div class="row g-3 bc-columns bc-work-area">
+        <!-- Cột trái: Phiếu chốt sổ và bàn giao ca trực -->
+        <div class="col-xxl-4 col-xl-4">
+            <div class="glass-card-pro bc-panel bc-form-panel d-flex flex-column justify-content-between">
+                <div>
+                    <div class="bc-panel-title d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold text-dark mb-0">
+                            <RadzenIcon Icon="assignment_turned_in" /> Thông tin bàn giao ca trực
+                        </h6>
+                        @if (IsDaChotCa)
+                        {
+                            <span class="badge bg-success">Đã chốt ca</span>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(_thongBaoLoi))
+                    {
+                        <div class="alert alert-danger py-2 px-3 small fw-semibold mb-3 no-print">
+                            ⚠️ @_thongBaoLoi
+                        </div>
+                    }
+
+                    @if (IsDaChotCa)
+                    {
+                        <div class="alert alert-success py-2 px-3 small fw-semibold mb-3">
+                            ✅ Đã chốt ca lúc @ThoiDiemChotCa.ToString("HH:mm dd/MM/yyyy") (lưu đến khi dừng ứng dụng).
+                        </div>
+                    }
+
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold mb-1">Ca trực bàn giao</label>
+                        <input type="date"
+                               class="form-control form-control-sm mb-2"
+                               aria-label="Ngày ca trực"
+                               @bind="_ngayBaoCao"
+                               @bind:format="yyyy-MM-dd"
+                               @bind:after="KhiDoiNgayCa"
+                               max="@(DateTime.Today.ToString("yyyy-MM-dd"))" />
+                        <select class="form-select form-select-sm" @bind="_caTrucHienTai" @bind:after="KhiDoiNgayCa">
+                            <option value="Ca Sáng (06:30 - 14:00)">Ca Sáng (06:30 - 14:00)</option>
+                            <option value="Ca Chiều (14:00 - 22:00)">Ca Chiều (14:00 - 22:00)</option>
+                            <option value="Ca Đêm (22:00 - 06:30)">Ca Đêm (22:00 - 06:30)</option>
+                        </select>
+                        <div class="bc-help-note">Lưu ý: Trạng thái chốt ca phụ thuộc vào cơ chế lưu trữ của ứng dụng.</div>
+                        <div class="bc-shift-time small text-muted mt-1">
+                            Khoảng ca: @BatDauCa.ToString("dd/MM HH:mm") – @KetThucCa.ToString("dd/MM HH:mm"). Số tồn được tính tại @MocThongKe.ToString("dd/MM HH:mm").
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold mb-1">Cán bộ giao ca (Trực ban cũ)</label>
+                        <input class="form-control form-control-sm" @bind="_canBoGiaoCa" disabled="@IsDaChotCa" />
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold mb-1">Cán bộ nhận ca (Trực ban mới)</label>
+                        <input class="form-control form-control-sm" @bind="_canBoNhanCa" disabled="@IsDaChotCa" />
+                    </div>
+
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label small fw-bold mb-0">Tình hình an ninh & Ghi chú bàn giao</label>
+                            @if (!IsDaChotCa)
+                            {
+                                <button type="button"
+                                        class="btn btn-link btn-sm p-0 text-decoration-none no-print"
+                                        style="font-size: 0.75rem;"
+                                        @onclick="CapNhatGhiChuTuDong">
+                                    Tự động điền số liệu
+                                </button>
+                            }
+                        </div>
+                        <textarea class="form-control form-control-sm"
+                                  rows="3"
+                                  @bind="_ghiChuBanGiao"
+                                  disabled="@IsDaChotCa"></textarea>
+                    </div>
+
+                    @if (DanhSachTheChuaTra.Any())
+                    {
+                        <section class="bc-pending-panel" aria-label="Thẻ chưa thu hồi bàn giao ca sau">
+                            <div class="bc-pending-header">
+                                <div class="bc-pending-title">
+                                    <RadzenIcon Icon="credit_card" /> Thẻ cần bàn giao ca sau
+                                </div>
+                                <span class="bc-pending-total">@SoTheChuaTra thẻ</span>
+                            </div>
+                            <div class="bc-pending-description">Các thẻ chưa được thu hồi tại thời điểm thống kê.</div>
+                            <div class="bc-pending-rows">
+                                @foreach (KhachRaVao theKhach in DanhSachTheChuaTra.Take(SoTheHienThiRutGon))
+                                {
+                                    <div class="bc-pending-row">
+                                        <span class="bc-pending-code">@theKhach.MaTheKhach</span>
+                                        <span class="bc-pending-name">@theKhach.HoTen</span>
+                                    </div>
+                                }
+                            </div>
+                            @if (SoTheChuaTra > SoTheHienThiRutGon)
+                            {
+                                <details class="bc-pending-extra">
+                                    <summary>
+                                        Xem toàn bộ @(SoTheChuaTra) thẻ (còn @(SoTheChuaTra - SoTheHienThiRutGon) thẻ)
+                                    </summary>
+                                    <div class="bc-pending-rows">
+                                        @foreach (KhachRaVao theKhach in DanhSachTheChuaTra.Skip(SoTheHienThiRutGon))
+                                        {
+                                            <div class="bc-pending-row">
+                                                <span class="bc-pending-code">@theKhach.MaTheKhach</span>
+                                                <span class="bc-pending-name">@theKhach.HoTen</span>
+                                            </div>
+                                        }
+                                    </div>
+                                </details>
+                            }
+                        </section>
+                    }
+
+                    <div class="bc-section-caption">THỐNG KÊ THEO PHÂN LOẠI</div>
+                    <div class="bc-category">
+                        @foreach (var nhom in ThongKePhanLoai)
+                        {
+                            <div class="bc-category-row">
+                                <span class="bc-category-name">@nhom.Loai</span>
+                                <div class="bc-category-metrics">
+                                    <span class="bc-category-total">@nhom.Tong lượt</span>
+                                    <span class="bc-category-active">@nhom.DangO còn trong</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="mt-3 no-print">
+                    @if (!IsDaChotCa)
+                    {
+                        <RadzenButton Text="Xác nhận và bàn giao ca"
+                                      Icon="task_alt"
+                                      ButtonStyle="ButtonStyle.Success"
+                                      class="app-action-button bc-submit w-100"
+                                      Click="@ChotSoBanGiaoCa" />
+                    }
+                    else
+                    {
+                        <RadzenButton Text="In biên bản ca trực"
+                                      Icon="print"
+                                      ButtonStyle="ButtonStyle.Primary"
+                                      class="app-action-button bc-submit w-100"
+                                      Click="@InBienBanCaTruc" />
+                        <div class="small text-muted mt-2" role="status">
+                            Ca này đã được chốt. Có thể chọn ngày/ca khác ở phía trên.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Nhật ký chi tiết ca trực -->
+        <div class="col-xxl-8 col-xl-8">
+            <div class="glass-card-pro bc-panel bc-log-panel overflow-hidden d-flex flex-column">
+                <div>
+                    <div class="bc-log-header">
+                        <div class="bc-log-title">
+                            <div>
+                                <h2><RadzenIcon Icon="fact_check" /> Sổ nhật ký ra vào trong ca</h2>
+                                <p>Theo dõi các lượt khách liên quan đến ca trực</p>
+                            </div>
+                            <span class="bc-count">@DanhSachDaLoc.Count() hồ sơ</span>
+                        </div>
+                        <div class="bc-filters no-print">
+                            <RadzenTextBox @bind-Value="_tuKhoa"
+                                           @bind-Value:after="LamMoiBangCa"
+                                           Immediate="true"
+                                           Placeholder="Tìm tên, mã lượt, mã thẻ, đơn vị..."
+                                           class="bc-search" />
+                            <select class="form-select" aria-label="Lọc phân loại khách" @bind="_locPhanLoai" @bind:after="LamMoiBangCa">
+                                <option value="TAT_CA">Mọi phân loại</option>
+                                @foreach (string loaiKhach in DanhSachPhanLoai)
+                                {
+                                    <option value="@loaiKhach">@loaiKhach</option>
+                                }
+                            </select>
+                            <select class="form-select" aria-label="Lọc trạng thái" @bind="_locTrangThai" @bind:after="LamMoiBangCa">
+                                <option value="TAT_CA">Mọi trạng thái</option>
+                                <option value="DANG_O_TRONG">Đang làm việc (@SoLuotDangOTrong)</option>
+                                <option value="DA_RA_VE">Đã ra về (@SoLuotDaRaVe)</option>
+                                <option value="QUA_GIO">Quá giờ (@SoLuotQuaGio)</option>
+                            </select>
+                        </div>
+                        <div class="bc-summary no-print">
+                            <div class="bc-summary-item">
+                                <span class="bc-summary-label">Tổng vào ca</span>
+                                <strong>@TongSoLuot</strong>
+                            </div>
+                            <div class="bc-summary-item">
+                                <span class="bc-summary-label">Đã ra về</span>
+                                <strong>@SoLuotDaRaVe</strong>
+                            </div>
+                            <div class="bc-summary-item">
+                                <span class="bc-summary-label">Còn trong</span>
+                                <strong>@SoLuotDangOTrong</strong>
+                            </div>
+                            <div class="bc-summary-item bc-summary-alert">
+                                <span class="bc-summary-label">Quá giờ</span>
+                                <strong>@SoLuotQuaGio</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <RadzenDataGrid @key="_phienBanBangCa"
+                                    TItem="KhachRaVao"
+                                    Data="@DanhSachDaLoc"
+                                    class="report-radzen-grid"
+                                    AllowPaging="true"
+                                    PageSize="@KichThuocTrangMacDinh"
+                                    AllowSorting="true"
+                                    AllowFiltering="false"
+                                    AllowAlternatingRows="false"
+                                    Density="Density.Compact"
+                                    ShowPagingSummary="false"
+                                    RowRender="@DinhDangDongCa"
+                                    EmptyText="Chưa có hồ sơ trong ca trực này. Hãy kiểm tra ngày, ca trực hoặc bộ lọc.">
+
+                        <Columns>
+                            <RadzenDataGridColumn TItem="KhachRaVao"
+                                                  Property="MaLuotHienThi"
+                                                  Title="Mã lượt / Thẻ"
+                                                  Width="17%">
+                                <Template Context="item">
+                                    <div class="fw-bold text-success">
+                                        @item.MaLuotHienThi
+                                    </div>
+                                    <div class="small text-muted text-truncate">
+                                        Thẻ: @(string.IsNullOrWhiteSpace(item.MaTheKhach) ? "Chưa cấp" : item.MaTheKhach)
+                                    </div>
+                                </Template>
+                            </RadzenDataGridColumn>
+
+                            <RadzenDataGridColumn TItem="KhachRaVao"
+                                                  Property="HoTen"
+                                                  Title="Thông tin khách"
+                                                  Width="25%">
+                                <Template Context="item">
+                                    <div class="fw-bold text-dark text-truncate" title="@item.HoTen">
+                                        @item.HoTen
+                                    </div>
+                                    <div class="small text-muted text-truncate" title="@item.DonViKhach">
+                                        @item.DonViKhach
+                                    </div>
+                                </Template>
+                            </RadzenDataGridColumn>
+
+                            <RadzenDataGridColumn TItem="KhachRaVao"
+                                                  Property="DonViTiepDon"
+                                                  Title="Đơn vị tiếp đón"
+                                                  Width="26%">
+                                <Template Context="item">
+                                    <div class="fw-semibold text-dark text-truncate" title="@item.DonViTiepDon">
+                                        @item.DonViTiepDon
+                                    </div>
+                                    <div class="small text-muted text-truncate" title="@item.NguoiTiepDon">
+                                        CB: @item.NguoiTiepDon
+                                    </div>
+                                </Template>
+                            </RadzenDataGridColumn>
+
+                            <RadzenDataGridColumn TItem="KhachRaVao"
+                                                  Property="GioVao"
+                                                  Title="Giờ vào / Ra"
+                                                  Width="17%">
+                                <Template Context="item">
+                                    <div>
+                                        Vào: <strong>@(item.GioVao?.ToString("HH:mm") ?? "—")</strong>
+                                    </div>
+                                    <div class="small text-muted">
+                                        Ra: @(item.GioRa?.ToString("HH:mm") ?? "Chưa ra")
+                                    </div>
+                                </Template>
+                            </RadzenDataGridColumn>
+
+                            <RadzenDataGridColumn TItem="KhachRaVao"
+                                                  Title="Trạng thái"
+                                                  Width="17%"
+                                                  Sortable="false"
+                                                  Filterable="false"
+                                                  TextAlign="TextAlign.Center">
+                                <Template Context="item">
+                                    @{
+                                        bool isDangOTrong = IsDangOTrongTaiMoc(item);
+                                        bool isQuaGio = isDangOTrong &&
+                                        item.GioDuKienRa.HasValue &&
+                                        item.GioDuKienRa.Value < MocThongKe;
+                                    }
+
+                                    @if (!isDangOTrong)
+                                    {
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success">
+                                            Đã ra về
+                                        </span>
+                                    }
+                                    else if (isQuaGio)
+                                    {
+                                        <span class="badge bg-danger text-white">
+                                            Quá giờ
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bao-cao-nhan-xanh">
+                                            Đang làm việc
+                                        </span>
+                                    }
+                                </Template>
+                            </RadzenDataGridColumn>
+                        </Columns>
+                    </RadzenDataGrid>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chữ ký xác nhận khi in biên bản -->
+    <div class="print-only-footer">
+        <div class="row text-center mt-4">
+            <div class="col-6">
+                <div class="fw-bold text-uppercase">CÁN BỘ GIAO CA</div>
+                <div class="small fst-italic">(Ký, ghi rõ cấp bậc, họ tên)</div>
+                <div style="height: 70px;"></div>
+                <div class="fw-bold">@_canBoGiaoCa</div>
+            </div>
+            <div class="col-6">
+                <div class="fw-bold text-uppercase">CÁN BỘ NHẬN CA</div>
+                <div class="small fst-italic">(Ký, ghi rõ cấp bậc, họ tên)</div>
+                <div style="height: 70px;"></div>
+                <div class="fw-bold">@_canBoNhanCa</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private const string MaLocTatCa = "TAT_CA";
+    private const string MaLocDangOTrong = "DANG_O_TRONG";
+    private const string MaLocDaRaVe = "DA_RA_VE";
+    private const string MaLocQuaGio = "QUA_GIO";
+
+    private const string TenCaSangMacDinh = "Ca Sáng (06:30 - 14:00)";
+    private const string CanBoGiaoMacDinh = "Đại úy Nguyễn Văn Hưng";
+    private const string CanBoNhanMacDinh = "Thượng úy Trần Quốc Tuấn";
+    private const string GhiChuKhoiTaoMacDinh = "Tình hình an ninh cổng Học viện ổn định. Bàn giao đầy đủ số thẻ khách còn đang lưu hành trong khuôn viên.";
+    private const string GhiChuDoiCaMacDinh = "Tình hình an ninh cổng Học viện ổn định. Bàn giao các lượt khách còn đang ở trong.";
+
+    private const int GioBatDauCaSang = 6;
+    private const int PhutBatDauCaSang = 30;
+    private const int GioBatDauCaChieu = 14;
+    private const int GioBatDauCaDem = 22;
+
+    private const int SoTheHienThiRutGon = 5;
+    private const int SoTheToiDaTrongGhiChu = 10;
+    private const int KichThuocTrangMacDinh = 10;
+
+    private string _caTrucHienTai = TenCaSangMacDinh;
+    private DateTime _ngayBaoCao = DateTime.Today;
+    private string _canBoGiaoCa = CanBoGiaoMacDinh;
+    private string _canBoNhanCa = CanBoNhanMacDinh;
+    private string _ghiChuBanGiao = GhiChuKhoiTaoMacDinh;
+    private string _thongBaoLoi = string.Empty;
+    private string _locPhanLoai = MaLocTatCa;
+    private string _locTrangThai = MaLocTatCa;
+    private string _tuKhoa = string.Empty;
+    private int _phienBanBangCa;
+
+    private DichVuChotCa.BanChotCa? BanGhiDaChot =>
+        DuLieuChotCa.TimBanChot(_ngayBaoCao, _caTrucHienTai);
+
+    private bool IsDaChotCa => BanGhiDaChot is not null;
+
+    private DateTime ThoiDiemChotCa => BanGhiDaChot?.ThoiDiemChot ?? DateTime.Now;
+
+    private DateTime BatDauCa =>
+        _caTrucHienTai.StartsWith("Ca Chiều", StringComparison.Ordinal)
+            ? _ngayBaoCao.Date.AddHours(GioBatDauCaChieu)
+            : _caTrucHienTai.StartsWith("Ca Đêm", StringComparison.Ordinal)
+                ? _ngayBaoCao.Date.AddHours(GioBatDauCaDem)
+                : _ngayBaoCao.Date.AddHours(GioBatDauCaSang).AddMinutes(PhutBatDauCaSang);
+
+    private DateTime KetThucCa =>
+        _caTrucHienTai.StartsWith("Ca Chiều", StringComparison.Ordinal)
+            ? _ngayBaoCao.Date.AddHours(GioBatDauCaDem)
+            : _caTrucHienTai.StartsWith("Ca Đêm", StringComparison.Ordinal)
+                ? _ngayBaoCao.Date.AddDays(1).AddHours(GioBatDauCaSang).AddMinutes(PhutBatDauCaSang)
+                : _ngayBaoCao.Date.AddHours(GioBatDauCaChieu);
+
+    private DateTime MocThongKe
+    {
+        get
+        {
+            DateTime thoiDiem = BanGhiDaChot?.ThoiDiemChot ?? DateTime.Now;
+            return thoiDiem < KetThucCa ? thoiDiem : KetThucCa;
+        }
+    }
+
+    private IEnumerable<KhachRaVao> NguonBaoCao =>
+        BanGhiDaChot?.DanhSachLucChot ?? DuLieuKhach.DanhSachKhach;
+
+    private IEnumerable<KhachRaVao> DanhSachVaoTrongCa => NguonBaoCao
+        .Where(khach =>
+            khach.GioVao.HasValue &&
+            khach.GioVao.Value >= BatDauCa &&
+            khach.GioVao.Value < KetThucCa &&
+            khach.GioVao.Value <= MocThongKe);
+
+    private IEnumerable<KhachRaVao> DanhSachLienQuanCa => NguonBaoCao
+        .Where(khach =>
+            khach.GioVao.HasValue &&
+            khach.GioVao.Value <= MocThongKe &&
+            khach.GioVao.Value < KetThucCa &&
+            (!khach.GioRa.HasValue || khach.GioRa.Value >= BatDauCa));
+
+    private int TongSoLuot => DanhSachVaoTrongCa.Count();
+
+    private int TongSoNguoiTrongCa =>
+        DanhSachVaoTrongCa.Sum(khach => 1 + (khach.SoNguoiDiCung ?? 0));
+
+    private int SoLuotDaRaVe => NguonBaoCao.Count(HasRaTrongCa);
+
+    private int SoLuotDangOTrong => DanhSachLienQuanCa.Count(IsDangOTrongTaiMoc);
+
+    private int SoTheChuaTra => DanhSachTheChuaTra.Count();
+
+    private int SoLuotQuaGio => DanhSachLienQuanCa.Count(khach =>
+        IsDangOTrongTaiMoc(khach) &&
+        khach.GioDuKienRa.HasValue &&
+        khach.GioDuKienRa.Value < MocThongKe);
+
+    private IEnumerable<KhachRaVao> DanhSachTheChuaTra => NguonBaoCao
+        .Where(khach =>
+            khach.GioVao.HasValue &&
+            khach.GioVao.Value <= MocThongKe &&
+            !string.IsNullOrWhiteSpace(khach.MaTheKhach) &&
+            khach.HasTraThe != true);
+
+    private IEnumerable<string> DanhSachPhanLoai => DanhSachLienQuanCa
+        .Where(khach => !string.IsNullOrWhiteSpace(khach.PhanLoaiKhach))
+        .Select(khach => khach.PhanLoaiKhach!)
+        .Distinct();
+
+    private IEnumerable<(string Loai, int Tong, int DangO)> ThongKePhanLoai => DanhSachVaoTrongCa
+        .Where(khach => !string.IsNullOrWhiteSpace(khach.PhanLoaiKhach))
+        .GroupBy(khach => khach.PhanLoaiKhach!)
+        .Select(nhomPhanLoai => (
+            Loai: nhomPhanLoai.Key,
+            Tong: nhomPhanLoai.Count(),
+            DangO: nhomPhanLoai.Count(IsDangOTrongTaiMoc)));
+
+    private IEnumerable<KhachRaVao> DanhSachDaLoc
+    {
+        get
+        {
+            IEnumerable<KhachRaVao> truyVan = DanhSachLienQuanCa.AsEnumerable();
+
+            if (_locPhanLoai != MaLocTatCa)
+            {
+                truyVan = truyVan.Where(khach => khach.PhanLoaiKhach == _locPhanLoai);
+            }
+
+            if (_locTrangThai == MaLocDaRaVe)
+            {
+                truyVan = truyVan.Where(HasRaTrongCa);
+            }
+            else if (_locTrangThai == MaLocDangOTrong)
+            {
+                truyVan = truyVan.Where(IsDangOTrongTaiMoc);
+            }
+            else if (_locTrangThai == MaLocQuaGio)
+            {
+                truyVan = truyVan.Where(khach =>
+                    IsDangOTrongTaiMoc(khach) &&
+                    khach.GioDuKienRa.HasValue &&
+                    khach.GioDuKienRa.Value < MocThongKe);
+            }
+
+            if (!string.IsNullOrWhiteSpace(_tuKhoa))
+            {
+                string tuKhoaChuanHoa = _tuKhoa.Trim();
+                truyVan = truyVan.Where(khach => KhopTuKhoaTimKiem(khach, tuKhoaChuanHoa));
+            }
+
+            return truyVan.OrderByDescending(khach => khach.GioVao);
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        NapThongTinBanGiao();
+    }
+
+    private void KhiDoiNgayCa()
+    {
+        LamMoiBangCa();
+        _thongBaoLoi = string.Empty;
+        NapThongTinBanGiao();
+    }
+
+    private void NapThongTinBanGiao()
+    {
+        DichVuChotCa.BanChotCa? banCu = BanGhiDaChot;
+        _canBoGiaoCa = banCu?.CanBoGiao ?? CanBoGiaoMacDinh;
+        _canBoNhanCa = banCu?.CanBoNhan ?? CanBoNhanMacDinh;
+        _ghiChuBanGiao = banCu?.GhiChu ?? GhiChuDoiCaMacDinh;
+    }
+
+    private void LamMoiBangCa()
+    {
+        _phienBanBangCa++;
+    }
+
+    private void DinhDangDongCa(RowRenderEventArgs<KhachRaVao> thongTinDong)
+    {
+        bool isQuaGio = IsDangOTrongTaiMoc(thongTinDong.Data) &&
+            thongTinDong.Data.GioDuKienRa.HasValue &&
+            thongTinDong.Data.GioDuKienRa.Value < MocThongKe;
+
+        if (isQuaGio)
+        {
+            thongTinDong.Attributes["class"] = "table-danger";
+        }
+    }
+
+    private bool IsDangOTrongTaiMoc(KhachRaVao khach)
+    {
+        return khach.GioVao.HasValue &&
+            khach.GioVao.Value <= MocThongKe &&
+            (!khach.GioRa.HasValue || khach.GioRa.Value > MocThongKe);
+    }
+
+    private bool HasRaTrongCa(KhachRaVao khach)
+    {
+        return khach.GioRa.HasValue &&
+            khach.GioRa.Value >= BatDauCa &&
+            khach.GioRa.Value < KetThucCa &&
+            khach.GioRa.Value <= MocThongKe;
+    }
+
+    private static bool KhopTuKhoaTimKiem(KhachRaVao khach, string tuKhoa)
+    {
+        return (!string.IsNullOrEmpty(khach.HoTen) &&
+                khach.HoTen.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase)) ||
+               (!string.IsNullOrEmpty(khach.MaTheKhach) &&
+                khach.MaTheKhach.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase)) ||
+               (!string.IsNullOrEmpty(khach.MaLuotHienThi) &&
+                khach.MaLuotHienThi.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase)) ||
+               (!string.IsNullOrEmpty(khach.DonViKhach) &&
+                khach.DonViKhach.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase)) ||
+               (!string.IsNullOrEmpty(khach.DonViTiepDon) &&
+                khach.DonViTiepDon.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase)) ||
+               (!string.IsNullOrEmpty(khach.NguoiTiepDon) &&
+                khach.NguoiTiepDon.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private void DatLaiBoLoc()
+    {
+        _locPhanLoai = MaLocTatCa;
+        _locTrangThai = MaLocTatCa;
+        _tuKhoa = string.Empty;
+        LamMoiBangCa();
+    }
+
+    private void CapNhatGhiChuTuDong()
+    {
+        List<string?> danhSachMaThe = DanhSachTheChuaTra
+            .Select(khach => khach.MaTheKhach)
+            .ToList();
+
+        string thongTinThe = danhSachMaThe.Any()
+            ? $"Thẻ khách bàn giao ca sau thu hồi ({danhSachMaThe.Count} thẻ): {string.Join(", ", danhSachMaThe.Take(SoTheToiDaTrongGhiChu))}."
+            : "Đã thu hồi đầy đủ 100% thẻ khách trong ca.";
+
+        _ghiChuBanGiao =
+            $"Tổng lưu lượng: {TongSoLuot} đoàn ({TongSoNguoiTrongCa} người), đã ra về {SoLuotDaRaVe} lượt, tồn đọng {SoLuotDangOTrong} lượt (quá giờ {SoLuotQuaGio} lượt). {thongTinThe}";
+    }
+
+    private async Task ChotSoBanGiaoCa()
+    {
+        // 1. Kiểm tra quyền và điều kiện bàn giao
+        _thongBaoLoi = string.Empty;
+        if (!await CoQuyenAsync("ChotBanGiaoCa"))
+        {
+            _thongBaoLoi = "Tài khoản không có quyền chốt bàn giao ca.";
+            return;
+        }
+
+        if (IsDaChotCa)
+        {
+            _thongBaoLoi = "Ca này đã được chốt.";
+            return;
+        }
+
+        if (DateTime.Now < KetThucCa)
+        {
+            _thongBaoLoi = $"Chưa thể chốt ca trước giờ kết thúc ({KetThucCa:HH:mm dd/MM/yyyy}).";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_canBoGiaoCa) || string.IsNullOrWhiteSpace(_canBoNhanCa))
+        {
+            _thongBaoLoi = "Vui lòng nhập đầy đủ cán bộ giao ca và cán bộ nhận ca.";
+            return;
+        }
+
+        if (string.Equals(_canBoGiaoCa.Trim(), _canBoNhanCa.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            _thongBaoLoi = "Cán bộ giao và nhận ca phải là hai người khác nhau.";
+            return;
+        }
+
+        // 2. Tổng hợp số liệu tại thời điểm chốt ca
+        List<KhachRaVao> danhSachLucChot = DuLieuKhach.DanhSachKhach.ToList();
+        DateTime mocBatDau = BatDauCa;
+        DateTime mocKetThuc = KetThucCa;
+
+        List<KhachRaVao> khachConTrong = danhSachLucChot
+            .Where(khach =>
+                khach.GioVao.HasValue &&
+                khach.GioVao.Value < mocKetThuc &&
+                (!khach.GioRa.HasValue || khach.GioRa.Value > mocKetThuc))
+            .ToList();
+
+        int tongLuotLucChot = danhSachLucChot.Count(khach =>
+            khach.GioVao.HasValue &&
+            khach.GioVao.Value >= mocBatDau &&
+            khach.GioVao.Value < mocKetThuc);
+
+        int soDaRaLucChot = danhSachLucChot.Count(khach =>
+            khach.GioRa.HasValue &&
+            khach.GioRa.Value >= mocBatDau &&
+            khach.GioRa.Value < mocKetThuc);
+
+        int soTheLucChot = danhSachLucChot.Count(khach =>
+            khach.GioVao.HasValue &&
+            khach.GioVao.Value <= mocKetThuc &&
+            !string.IsNullOrWhiteSpace(khach.MaTheKhach) &&
+            khach.HasTraThe != true);
+
+        // 3. Lưu bản chốt ca và ghi nhận nhật ký
+        var banMoi = new DichVuChotCa.BanChotCa(
+            _ngayBaoCao.Date,
+            _caTrucHienTai,
+            DateTime.Now,
+            _canBoGiaoCa.Trim(),
+            _canBoNhanCa.Trim(),
+            _ghiChuBanGiao.Trim(),
+            tongLuotLucChot,
+            soDaRaLucChot,
+            khachConTrong.Count,
+            soTheLucChot,
+            danhSachLucChot);
+
+        if (TrangThaiDangNhap == null)
+        {
+            _thongBaoLoi = "Không xác định được người đang đăng nhập.";
+            return;
+        }
+
+        var trangThaiNguoiDung = await TrangThaiDangNhap;
+        var ketQua = await DuLieuChotCa.ChotAsync(banMoi, trangThaiNguoiDung.User);
+        if (!ketQua.ThanhCong)
+        {
+            _thongBaoLoi = ketQua.ThongBao;
+            return;
+        }
+
+        try
+        {
+            string moTaNhatKy =
+                $"{_caTrucHienTai}, ngày {_ngayBaoCao:dd/MM/yyyy} | Giao: {_canBoGiaoCa} - Nhận: {_canBoNhanCa} (Tồn: {banMoi.SoConTrong} lượt, {banMoi.SoTheChuaTra} thẻ)";
+
+            await GhiNhatKyAsync("Chốt ca trực", null, moTaNhatKy);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            _thongBaoLoi = "Đã chốt ca nhưng không ghi được nhật ký. Hãy kiểm tra nhật ký quản trị.";
+        }
+    }
+
+    private async Task InBienBanCaTruc()
+    {
+        if (!await CoQuyenAsync("InBienBanCaTruc"))
+        {
+            return;
+        }
+
+        await DichVuJs.InvokeVoidAsync("window.print");
+    }
+}

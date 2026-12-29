@@ -1,0 +1,1002 @@
+﻿@page "/chi-tiet-khach/{Id:int}"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using QuanLyKhachSan.Models
+@using QuanLyKhachSan.Services
+@attribute [Authorize(Policy = "XemChiTietKhach")]
+
+@inject DichVuKhachRaVao DuLieuKhach
+@inject NavigationManager Navigation
+
+<PageTitle>Chi tiết hồ sơ khách - Học viện ANND</PageTitle>
+
+<style>
+    .ct-page {
+        --ct-green: #07543d;
+        --ct-dark: #123d2d;
+        --ct-muted: #62766a;
+        --ct-border: #dce7df;
+        font-family: "Segoe UI",Arial,sans-serif;
+        color: #243d2d;
+        width: 100%;
+        padding: 22px 26px 38px;
+        font-size: 14px
+    }
+
+        .ct-page * {
+            box-sizing: border-box
+        }
+
+    .ct-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 18px;
+        color: #64786d;
+        font-size: 13px
+    }
+
+        .ct-breadcrumb strong {
+            color: #124a36
+        }
+
+    .ct-hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 21px 24px;
+        border: 1px solid var(--ct-border);
+        border-left: 4px solid #13875b;
+        border-radius: 13px;
+        background: #fff;
+        box-shadow: 0 3px 14px rgba(13,54,37,.045);
+        margin-bottom: 18px
+    }
+
+    .ct-identity {
+        display: flex;
+        align-items: center;
+        gap: 17px;
+        min-width: 0
+    }
+
+    .ct-avatar {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+        background: #e7f3eb;
+        color: #146744;
+        font-size: 31px
+    }
+
+    .ct-hero h1 {
+        font-size: 25px;
+        line-height: 1.25;
+        margin: 0 0 7px;
+        font-weight: 750;
+        color: #103f2e
+    }
+
+    .ct-hero-sub {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 9px;
+        color: #52695c;
+        font-size: 13px
+    }
+
+    .ct-class {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 6px;
+        background: #f8f0dd;
+        color: #675321;
+        padding: 5px 9px;
+        font-weight: 650
+    }
+
+    .ct-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 11px
+    }
+
+    .ct-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 9px 14px;
+        min-height: 38px;
+        border: 1px solid #d4e3da;
+        border-radius: 9px;
+        background: #fff;
+        color: #194c36;
+        font: 650 14px "Segoe UI",Arial,sans-serif;
+        cursor: pointer;
+        white-space: nowrap
+    }
+
+        .ct-button:hover {
+            background: #f0f6f2
+        }
+
+    .ct-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 11px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap
+    }
+
+        .ct-status::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background: currentColor;
+            border-radius: 50%
+        }
+
+        .ct-status.inside {
+            background: #e5f4e9;
+            color: #12643e
+        }
+
+        .ct-status.overdue {
+            background: #fff0f0;
+            color: #b62e3d
+        }
+
+        .ct-status.outside {
+            background: #edf2f3;
+            color: #4b6268
+        }
+
+    .ct-metrics {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 12px;
+        margin-bottom: 18px
+    }
+
+    .ct-metric {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        background: #fff;
+        border: 1px solid var(--ct-border);
+        border-radius: 11px;
+        padding: 15px 14px;
+        box-shadow: 0 2px 8px rgba(13,54,37,.025)
+    }
+
+    .ct-metric-icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        background: #e9f4ec;
+        color: #126545;
+        font-size: 20px
+    }
+
+    .ct-metric-label {
+        font-size: 12px;
+        color: #65776d;
+        margin-bottom: 5px
+    }
+
+    .ct-metric-value {
+        font-size: 14px;
+        color: #163d2e;
+        font-weight: 700;
+        line-height: 1.35;
+        overflow-wrap: anywhere
+    }
+
+    .ct-grid {
+        display: grid;
+        grid-template-columns: 1.03fr 1fr;
+        gap: 16px;
+        align-items: start
+    }
+
+    .ct-stack {
+        display: grid;
+        gap: 16px
+    }
+
+    .ct-card {
+        min-width: 0;
+        border: 1px solid var(--ct-border);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 2px 12px rgba(13,54,37,.035);
+        overflow: hidden
+    }
+
+    .ct-card-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 18px;
+        padding: 15px 0 12px;
+        border-bottom: 1px solid #e5eee7;
+        color: #0b5238
+    }
+
+        .ct-card-head h2 {
+            font-size: 16px;
+            font-weight: 750;
+            margin: 0
+        }
+
+        .ct-card-head .rz-icon {
+            font-size: 21px
+        }
+
+    .ct-card-body {
+        padding: 4px 18px 9px
+    }
+
+    .ct-row {
+        display: grid;
+        grid-template-columns: minmax(120px,43%) minmax(0,1fr);
+        gap: 10px;
+        align-items: start;
+        padding: 11px 0;
+        border-bottom: 1px solid #edf1ee
+    }
+
+        .ct-row:last-child {
+            border-bottom: 0
+        }
+
+    .ct-label {
+        color: #617568;
+        line-height: 1.5;
+        font-size: 13.5px
+    }
+
+    .ct-value {
+        text-align: right;
+        color: #1d3c2c;
+        font-size: 14px;
+        font-weight: 650;
+        line-height: 1.5;
+        overflow-wrap: anywhere
+    }
+
+        .ct-value.emphasis {
+            color: #07543d;
+            font-weight: 750
+        }
+
+    .ct-timeline {
+        padding: 18px 20px 20px
+    }
+
+    .ct-step {
+        position: relative;
+        display: grid;
+        grid-template-columns: 22px minmax(0,1fr) auto;
+        gap: 12px;
+        padding: 0 0 22px;
+        align-items: start
+    }
+
+        .ct-step:last-child {
+            padding-bottom: 0
+        }
+
+        .ct-step:not(:last-child)::before {
+            content: "";
+            position: absolute;
+            left: 9px;
+            top: 17px;
+            bottom: 0;
+            width: 2px;
+            background: #d9e9de
+        }
+
+    .ct-dot {
+        width: 19px;
+        height: 19px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #0d8054;
+        color: white;
+        font-size: 12px;
+        z-index: 1
+    }
+
+    .ct-step.pending .ct-dot {
+        background: #cbd4d0
+    }
+
+    .ct-step-title {
+        font-weight: 700;
+        color: #193c2c;
+        font-size: 14px
+    }
+
+    .ct-step-desc {
+        font-size: 12.5px;
+        color: #67786e;
+        margin-top: 4px;
+        line-height: 1.5
+    }
+
+    .ct-step-time {
+        text-align: right;
+        color: #1d3c2c;
+        font-weight: 650;
+        font-size: 12.5px;
+        white-space: nowrap
+    }
+
+    .ct-step.current .ct-step-content {
+        background: #eef7f0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin: -10px -12px
+    }
+
+    .ct-notice {
+        margin-top: 16px;
+        color: #597266;
+        font-size: 12.5px;
+        line-height: 1.55
+    }
+
+    .ct-empty {
+        padding: 42px 20px;
+        border: 1px solid var(--ct-border);
+        border-radius: 12px;
+        background: #fff;
+        text-align: center
+    }
+
+    @@media(max-width:1150px) {
+        .ct-metrics {
+            grid-template-columns: repeat(2,minmax(0,1fr))
+        }
+
+        .ct-grid {
+            grid-template-columns: 1fr
+        }
+    }
+
+    @@media(max-width:700px) {
+        .ct-page {
+            padding: 15px 12px 25px
+        }
+
+        .ct-hero {
+            padding: 17px;
+            align-items: flex-start;
+            flex-direction: column
+        }
+
+        .ct-actions {
+            align-items: flex-start
+        }
+
+        .ct-metrics {
+            grid-template-columns: 1fr
+        }
+
+        .ct-row {
+            grid-template-columns: 1fr;
+            gap: 3px
+        }
+
+        .ct-value {
+            text-align: left
+        }
+
+        .ct-hero h1 {
+            font-size: 21px
+        }
+
+        .ct-step {
+            grid-template-columns: 22px 1fr
+        }
+
+        .ct-step-time {
+            grid-column: 2;
+            text-align: left
+        }
+    }
+
+    /* BẢN NÂNG CẤP: giao diện hồ sơ nghiệp vụ - không ảnh trang trí */
+    .ct-page {
+        --ct-border: #dbe7e0;
+        --ct-green: #006b49;
+        --ct-dark: #103f30;
+        font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+        color: #173d30;
+        font-size: 14.5px;
+        line-height: 1.5;
+        padding: 24px 28px 44px;
+    }
+
+    .ct-breadcrumb {
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 16px;
+        gap: 11px;
+    }
+
+        .ct-breadcrumb strong {
+            font-weight: 750;
+        }
+
+    .ct-hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding: 22px 26px;
+        border: 1px solid #d7e7dd;
+        border-left: 4px solid #087e58;
+        border-radius: 14px;
+        background: linear-gradient(112deg,#fff 0%,#fff 68%,#f3f9f5 100%);
+        box-shadow: 0 5px 18px rgba(19,65,46,.055);
+        margin-bottom: 16px;
+    }
+
+        .ct-hero::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            pointer-events: none;
+            right: 19%;
+            top: -85px;
+            width: 235px;
+            height: 235px;
+            border: 1px solid rgba(12,119,78,.09);
+            border-radius: 50%;
+            box-shadow: 0 0 0 20px rgba(12,119,78,.025),0 0 0 42px rgba(12,119,78,.018);
+        }
+
+    .ct-avatar {
+        width: 62px;
+        height: 62px;
+        border-radius: 13px;
+        background: linear-gradient(150deg,#e5f3e9,#d7eadd);
+        color: #006b49;
+        font-size: 30px;
+    }
+
+    .ct-hero h1 {
+        font-size: 26px;
+        letter-spacing: -.55px;
+        font-weight: 750;
+        margin-bottom: 8px;
+    }
+
+    .ct-hero-sub {
+        font-size: 13.5px;
+        gap: 10px;
+        color: #546f60;
+    }
+
+        .ct-hero-sub strong {
+            color: #174a36;
+        }
+
+    .ct-class {
+        background: #f8f0dd;
+        border: 1px solid #efe4c8;
+        color: #70551b;
+        padding: 5px 10px;
+    }
+
+    .ct-button {
+        border-radius: 9px;
+        min-height: 39px;
+        padding: 9px 15px;
+        font-size: 13.5px;
+        background: #fff;
+        box-shadow: 0 2px 5px rgba(20,57,40,.035);
+        transition: background .15s,border-color .15s;
+    }
+
+        .ct-button:hover {
+            background: #eaf5ee;
+            border-color: #a7ceba;
+        }
+
+        .ct-button:focus-visible {
+            outline: 3px solid #8ed5b3;
+            outline-offset: 2px;
+        }
+
+    .ct-status {
+        border-radius: 20px;
+        padding: 7px 12px;
+        font-size: 13px;
+    }
+
+    .ct-metrics {
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .ct-metric {
+        min-height: 84px;
+        padding: 14px 15px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(18,59,42,.04);
+        transition: transform .16s,box-shadow .16s;
+    }
+
+        .ct-metric:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(18,59,42,.075);
+        }
+
+    .ct-metric-icon {
+        width: 41px;
+        height: 41px;
+        border-radius: 11px;
+        background: #e8f4ec;
+        font-size: 21px;
+    }
+
+    .ct-metric-label {
+        font-size: 12.5px;
+        color: #5a7063;
+        margin-bottom: 4px;
+    }
+
+    .ct-metric-value {
+        font-size: 14px;
+        font-weight: 750;
+        color: #123d2d;
+    }
+
+    .ct-grid {
+        grid-template-columns: minmax(0,1.03fr) minmax(0,1fr);
+        gap: 16px;
+    }
+
+    .ct-stack {
+        gap: 16px;
+    }
+
+    .ct-card {
+        border-radius: 13px;
+        border-color: #dbe8df;
+        box-shadow: 0 4px 16px rgba(16,63,42,.045);
+    }
+
+    .ct-card-head {
+        position: relative;
+        margin: 0;
+        padding: 15px 19px 14px;
+        border-bottom: 1px solid #e1ece4;
+        background: linear-gradient(90deg,#f0f7f2 0%,#fbfdfb 100%);
+        color: #075b3e;
+    }
+
+        .ct-card-head::before {
+            content: "";
+            width: 3px;
+            height: 21px;
+            border-radius: 4px;
+            background: #0b865a;
+            margin-right: 1px;
+        }
+
+        .ct-card-head h2 {
+            font-size: 16px;
+            letter-spacing: -.12px;
+            font-weight: 750;
+        }
+
+        .ct-card-head .rz-icon {
+            font-size: 20px;
+        }
+
+    .ct-card-body {
+        padding: 5px 19px 9px;
+    }
+
+    .ct-row {
+        grid-template-columns: minmax(130px,44%) minmax(0,1fr);
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom-color: #e8f0ea;
+    }
+
+    .ct-label {
+        font-size: 13.5px;
+        color: #536e5d;
+        font-weight: 500;
+    }
+
+    .ct-value {
+        font-size: 14px;
+        color: #173b2d;
+        font-weight: 700;
+    }
+
+        .ct-value.emphasis {
+            color: #006747;
+        }
+
+    .ct-timeline {
+        padding: 22px 22px 24px;
+    }
+
+    .ct-step {
+        grid-template-columns: 24px minmax(0,1fr) auto;
+        gap: 13px;
+        padding-bottom: 27px;
+    }
+
+        .ct-step:not(:last-child)::before {
+            left: 10px;
+            top: 18px;
+            background: #d3e8d9;
+        }
+
+    .ct-dot {
+        width: 21px;
+        height: 21px;
+        background: #087e56;
+    }
+
+    .ct-step-title {
+        font-size: 14px;
+        font-weight: 750;
+    }
+
+    .ct-step-desc {
+        font-size: 13px;
+        color: #62786a;
+    }
+
+    .ct-step-time {
+        font-size: 12.5px;
+        color: #235440;
+        font-weight: 700;
+    }
+
+    .ct-step.current .ct-step-content {
+        background: #e9f5ed;
+        border: 1px solid #d8ebde;
+        border-radius: 9px;
+        padding: 12px 13px;
+        margin: -12px -13px;
+    }
+
+    .ct-step.current .ct-dot {
+        background: #c39127;
+    }
+
+    .ct-step.pending .ct-dot {
+        background: #cbd4d0;
+    }
+
+    .ct-notice {
+        font-size: 12.5px;
+        color: #60786a;
+        margin-top: 18px;
+    }
+
+    @@media(max-width:1150px) {
+        .ct-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ct-metrics {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+    }
+
+    @@media(max-width:700px) {
+        .ct-page {
+            padding: 14px 12px 28px;
+        }
+
+        .ct-hero {
+            padding: 17px;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .ct-identity {
+            align-items: flex-start;
+        }
+
+        .ct-actions {
+            align-items: flex-start;
+        }
+
+        .ct-hero h1 {
+            font-size: 22px;
+        }
+
+        .ct-metrics {
+            grid-template-columns: 1fr;
+        }
+
+        .ct-row {
+            grid-template-columns: 1fr;
+            gap: 3px;
+        }
+
+        .ct-value {
+            text-align: left;
+        }
+
+        .ct-step {
+            grid-template-columns: 24px minmax(0,1fr);
+        }
+
+        .ct-step-time {
+            grid-column: 2;
+            text-align: left;
+        }
+    }
+</style>
+
+<div class="ct-page">
+    <nav class="ct-breadcrumb" aria-label="Đường dẫn">
+        <RadzenIcon Icon="home" />
+        <span>Quản lý khách</span><span>›</span>
+        <span>Danh sách khách</span><span>›</span>
+        <strong>Chi tiết hồ sơ</strong>
+    </nav>
+
+    @if (_khach is null)
+    {
+        <div class="ct-empty">
+            <RadzenIcon Icon="person_search" Style="font-size:38px;color:#6b8c75" />
+            <h2>Không tìm thấy hồ sơ khách</h2>
+            <p>Hồ sơ không tồn tại hoặc đã được cập nhật.</p>
+            <button class="ct-button" @onclick="QuayLai">Quay lại danh sách</button>
+        </div>
+    }
+    else
+    {
+        <header class="ct-hero">
+            <div class="ct-identity">
+                <div class="ct-avatar"><RadzenIcon Icon="person" /></div>
+                <div>
+                    <h1>@_khach.HoTen</h1>
+                    <div class="ct-hero-sub">
+                        <span class="ct-class">@DinhDangGiaTri(_khach.PhanLoaiKhach)</span>
+                        <span>Mã hồ sơ: <strong>@_khach.MaLuotHienThi</strong></span>
+                        <span>·</span>
+                        <span>Thẻ khách: <strong>@DinhDangGiaTri(_khach.MaTheKhach)</strong></span>
+                    </div>
+                </div>
+            </div>
+            <div class="ct-actions">
+                <span class="ct-status @LopTrangThai">@TrangThai</span>
+                <button class="ct-button" @onclick="QuayLai">
+                    <RadzenIcon Icon="arrow_back" /> Quay lại
+                </button>
+            </div>
+        </header>
+
+        <div class="ct-metrics">
+            <div class="ct-metric">
+                <div class="ct-metric-icon"><RadzenIcon Icon="login" /></div>
+                <div>
+                    <div class="ct-metric-label">Giờ vào cổng</div>
+                    <div class="ct-metric-value">@(_khach.GioVao?.ToString(DinhDangGioDayDu) ?? ChuaGhiNhan)</div>
+                </div>
+            </div>
+            <div class="ct-metric">
+                <div class="ct-metric-icon"><RadzenIcon Icon="schedule" /></div>
+                <div>
+                    <div class="ct-metric-label">Giờ dự kiến ra</div>
+                    <div class="ct-metric-value">@(_khach.GioDuKienRa?.ToString(DinhDangGioDayDu) ?? ChuaXacDinh)</div>
+                </div>
+            </div>
+            <div class="ct-metric">
+                <div class="ct-metric-icon"><RadzenIcon Icon="groups" /></div>
+                <div>
+                    <div class="ct-metric-label">Số người đi cùng</div>
+                    <div class="ct-metric-value">@_khach.SoNguoiDiCung người (tổng @(_khach.SoNguoiDiCung + SoKhachChinh))</div>
+                </div>
+            </div>
+            <div class="ct-metric">
+                <div class="ct-metric-icon"><RadzenIcon Icon="business" /></div>
+                <div>
+                    <div class="ct-metric-label">Cơ quan / Đơn vị cử đến</div>
+                    <div class="ct-metric-value">@DinhDangGiaTri(_khach.DonViKhach)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ct-grid">
+            <div class="ct-stack">
+                <section class="ct-card">
+                    <div class="ct-card-head"><RadzenIcon Icon="badge" /><h2>Thông tin định danh</h2></div>
+                    <div class="ct-card-body">
+                        <div class="ct-row"><span class="ct-label">Họ và tên</span><span class="ct-value emphasis">@DinhDangGiaTri(_khach.HoTen)</span></div>
+                        <div class="ct-row"><span class="ct-label">CCCD / Số hiệu CAND</span><span class="ct-value">@DinhDangGiaTri(_khach.SoCCCD)</span></div>
+                        <div class="ct-row"><span class="ct-label">Số điện thoại</span><span class="ct-value">@DinhDangGiaTri(_khach.SoDienThoai)</span></div>
+                        <div class="ct-row"><span class="ct-label">Phân loại khách</span><span class="ct-value">@DinhDangGiaTri(_khach.PhanLoaiKhach)</span></div>
+                    </div>
+                </section>
+                <section class="ct-card">
+                    <div class="ct-card-head"><RadzenIcon Icon="handshake" /><h2>Thông tin tiếp đón và mục đích</h2></div>
+                    <div class="ct-card-body">
+                        <div class="ct-row"><span class="ct-label">Đơn vị tiếp đón</span><span class="ct-value emphasis">@DinhDangGiaTri(_khach.DonViTiepDon)</span></div>
+                        <div class="ct-row"><span class="ct-label">Cán bộ tiếp đón / Bảo lãnh</span><span class="ct-value">@DinhDangGiaTri(_khach.NguoiTiepDon)</span></div>
+                        <div class="ct-row"><span class="ct-label">Mục đích làm việc</span><span class="ct-value">@DinhDangGiaTri(_khach.MucDich)</span></div>
+                        <div class="ct-row"><span class="ct-label">Biển số phương tiện</span><span class="ct-value">@DinhDangGiaTri(_khach.BienSoXe)</span></div>
+                        <div class="ct-row"><span class="ct-label">Thiết bị / Tài sản mang theo</span><span class="ct-value">@DinhDangGiaTri(_khach.TaiSanMangTheo)</span></div>
+                    </div>
+                </section>
+                <section class="ct-card">
+                    <div class="ct-card-head"><RadzenIcon Icon="description" /><h2>Thông tin bổ sung</h2></div>
+                    <div class="ct-card-body">
+                        <div class="ct-row"><span class="ct-label">Tình trạng thẻ khách</span><span class="ct-value">@(_khach.HasTraThe == true ? "Đã thu hồi thẻ" : "Chưa ghi nhận thu hồi")</span></div>
+                        <div class="ct-row"><span class="ct-label">Ghi chú</span><span class="ct-value">@DinhDangGiaTri(_khach.GhiChu)</span></div>
+                    </div>
+                </section>
+            </div>
+
+            <section class="ct-card">
+                <div class="ct-card-head"><RadzenIcon Icon="timeline" /><h2>Diễn biến ra vào</h2></div>
+                <div class="ct-timeline">
+                    <div class="ct-step">
+                        <span class="ct-dot"><RadzenIcon Icon="check" Style="font-size:13px" /></span>
+                        <div class="ct-step-content">
+                            <div class="ct-step-title">Hồ sơ khách đã được ghi nhận</div>
+                            <div class="ct-step-desc">Mã hồ sơ @_khach.MaLuotHienThi</div>
+                        </div>
+                    </div>
+                    <div class="ct-step @(_khach.GioVao.HasValue ? "" : "pending")">
+                        <span class="ct-dot"><RadzenIcon Icon="login" Style="font-size:13px" /></span>
+                        <div class="ct-step-content">
+                            <div class="ct-step-title">Khách vào cổng</div>
+                            <div class="ct-step-desc">@(_khach.GioVao.HasValue ? "Đã ghi nhận thời gian vào cổng" : ChuaGhiNhan)</div>
+                        </div>
+                        <div class="ct-step-time">@(_khach.GioVao?.ToString(DinhDangGioRutGon) ?? "")</div>
+                    </div>
+                    @if (_khach.GioVao.HasValue && !_khach.GioRa.HasValue)
+                    {
+                        <div class="ct-step current">
+                            <span class="ct-dot"><RadzenIcon Icon="schedule" Style="font-size:13px" /></span>
+                            <div class="ct-step-content">
+                                <div class="ct-step-title">@TrangThai</div>
+                                <div class="ct-step-desc">@(TrangThai == TrangThaiQuaGio ? "Đã vượt thời gian dự kiến ra cổng" : "Khách chưa được ghi nhận ra cổng")</div>
+                            </div>
+                        </div>
+                    }
+                    <div class="ct-step @(_khach.GioRa.HasValue ? "" : "pending")">
+                        <span class="ct-dot"><RadzenIcon Icon="logout" Style="font-size:13px" /></span>
+                        <div class="ct-step-content">
+                            <div class="ct-step-title">@(_khach.GioRa.HasValue ? "Khách đã ra cổng" : "Dự kiến ra cổng")</div>
+                            <div class="ct-step-desc">@(_khach.GioRa.HasValue ? "Đã ghi nhận thời gian ra thực tế" : "Theo thời gian đăng ký")</div>
+                        </div>
+                        <div class="ct-step-time">@((_khach.GioRa ?? _khach.GioDuKienRa)?.ToString(DinhDangGioRutGon) ?? ChuaXacDinh)</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="ct-notice">Thông tin được lấy từ hệ thống quản lý khách ra vào. Cập nhật hồ sơ và xác nhận ra cổng tại trang Đăng ký và quản lý khách.</div>
+    }
+</div>
+
+@code {
+    private const string TrangThaiDaRaVe = "Đã ra về";
+    private const string TrangThaiQuaGio = "Quá giờ";
+    private const string TrangThaiDangOTrong = "Đang ở trong Học viện";
+    private const string TrangThaiKhongXacDinh = "Không xác định";
+
+    private const string ChuaCapNhat = "Chưa cập nhật";
+    private const string ChuaGhiNhan = "Chưa ghi nhận";
+    private const string ChuaXacDinh = "Chưa xác định";
+
+    private const string DinhDangGioDayDu = "HH:mm - dd/MM/yyyy";
+    private const string DinhDangGioRutGon = "HH:mm dd/MM/yyyy";
+
+    // Cộng thêm chính khách đăng ký vào số người đi cùng
+    private const int SoKhachChinh = 1;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [SupplyParameterFromQuery(Name = "nguon")]
+    public string? Nguon { get; set; }
+
+    private KhachRaVao? _khach;
+
+    private string TrangThai => XacDinhTrangThai();
+
+    private string LopTrangThai => TrangThai switch
+    {
+        TrangThaiDaRaVe => "outside",
+        TrangThaiQuaGio => "overdue",
+        _ => "inside"
+    };
+
+    protected override void OnParametersSet()
+    {
+        _khach = DuLieuKhach.DanhSachKhach
+            .FirstOrDefault(x => x.IdKhachRaVao == Id);
+    }
+
+    /// <summary>
+    /// Xác định trạng thái hiện tại của khách.
+    /// </summary>
+    /// <returns>Tên trạng thái hiển thị trên giao diện.</returns>
+    private string XacDinhTrangThai()
+    {
+        if (_khach is null)
+        {
+            return TrangThaiKhongXacDinh;
+        }
+
+        if (_khach.GioRa.HasValue)
+        {
+            return TrangThaiDaRaVe;
+        }
+
+        if (_khach.GioDuKienRa.HasValue &&
+            _khach.GioDuKienRa.Value < DateTime.Now)
+        {
+            return TrangThaiQuaGio;
+        }
+
+        return TrangThaiDangOTrong;
+    }
+
+    /// <summary>
+    /// Trả về giá trị hiển thị, dùng văn bản mặc định khi giá trị rỗng.
+    /// </summary>
+    /// <param name="giaTri">Giá trị cần hiển thị.</param>
+    /// <returns>Giá trị gốc hoặc "Chưa cập nhật".</returns>
+    private static string DinhDangGiaTri(string? giaTri)
+    {
+        if (string.IsNullOrWhiteSpace(giaTri))
+        {
+            return ChuaCapNhat;
+        }
+
+        return giaTri;
+    }
+
+    /// <summary>
+    /// Lấy đường dẫn của trang danh sách mà người dùng đã mở hồ sơ từ đó.
+    /// </summary>
+    /// <returns>Đường dẫn quay lại theo tham số nguồn.</returns>
+    private string LayDuongDanQuayLai()
+    {
+        return Nguon switch
+        {
+            "quanly" => "/quan-ly-khach-ra-vao",
+            "lichsu" => "/lich-su-ra-vao",
+            "quagio" => "/quan-ly-khach-ra-vao?loc=qua-gio",
+            "dara" => "/quan-ly-khach-ra-vao?loc=da-ra",
+            _ => "/quan-ly-khach-ra-vao?loc=dang-o"
+        };
+    }
+
+    private void QuayLai()
+    {
+        Navigation.NavigateTo(LayDuongDanQuayLai());
+    }
+}

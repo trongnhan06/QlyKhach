@@ -1,0 +1,1894 @@
+﻿@page "/quet-qr"
+@rendermode InteractiveServer
+@using System
+@using System.IO
+@using System.Linq
+@using System.Security.Claims
+@using System.Threading.Tasks
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@using QuanLyKhachSan.Models
+@using QuanLyKhachSan.Services
+@implements IAsyncDisposable
+@attribute [Authorize(Policy = "QuetQR")]
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@inject DichVuKhachRaVao DuLieuKhach
+@inject AuthenticationStateProvider XacThuc
+@inject DichVuNhatKy NhatKy
+@inject IAuthorizationService PhanQuyen
+
+<PageTitle>Kiểm soát QR tại cổng</PageTitle>
+
+<div class="qr-page">
+    <nav class="qr-breadcrumb" aria-label="Đường dẫn trang">
+        <a href="/tong-quan"><RadzenIcon Icon="home" /> Tổng quan</a>
+        <span class="qr-breadcrumb-sep">›</span>
+        <span>Kiểm soát QR tại cổng</span>
+    </nav>
+    <div class="qr-heading">
+        <div class="qr-heading-icon"><RadzenIcon Icon="qr_code_scanner" /></div>
+        <div class="qr-heading-copy">
+            <h1>Kiểm soát QR tại cổng</h1>
+
+        </div>
+        <a class="qr-heading-back" href="/tong-quan"><RadzenIcon Icon="arrow_back" /> Về tổng quan</a>
+    </div>
+    <div class="qr-system-status"><span class="qr-live-dot"></span> @(_isDangQuet ? "Camera đang hoạt động" : _isDangKhoiDong ? "Đang kết nối camera" : "Chế độ nhập mã thủ công")</div>
+    <div class="qr-layout">
+        <section class="qr-card qr-card-camera">
+            <div class="qr-card-heading"><div><h2><RadzenIcon Icon="center_focus_strong" /> Camera quét mã QR</h2><p>Đưa mã QR đã được phê duyệt vào vùng nhận diện.</p></div><span class="qr-camera-state">@(_isDangKhoiDong ? "Đang kết nối" : _isDangQuet ? "Camera hoạt động" : "Camera đang tắt")</span></div>
+            <div class="qr-camera">
+                <video id="qr-video" @key='"camera-qr"' autoplay muted playsinline></video>
+                <div class="qr-scan-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                @if (!_isDangQuet && !_isDangKhoiDong)
+                {
+                    <div class="qr-camera-placeholder"><RadzenIcon Icon="videocam_off" /><strong>Camera chưa được bật</strong><span>Chọn “Bật camera” để bắt đầu quét</span></div>
+                }
+                @if (_isDangKhoiDong)
+                {
+                    <div class="qr-camera-placeholder"><RadzenIcon Icon="videocam" /><strong>Đang khởi động camera...</strong></div>
+                }
+                @if (_isDangQuet)
+                {
+                    <div class="qr-camera-live"><span class="qr-live-dot"></span> ĐANG QUÉT</div>
+                }
+            </div>
+            <div class="qr-actions qr-camera-actions">
+                <button type="button" class="qr-btn qr-btn-primary" disabled="@(_isDangQuet || _isDangKhoiDong)" @onclick="BatCamera"><RadzenIcon Icon="videocam" /> Bật camera</button>
+                <button type="button" class="qr-btn qr-btn-outline" disabled="@(!_isDangQuet)" @onclick="TatCamera"><RadzenIcon Icon="stop_circle" /> Tắt camera</button>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(_thongBao))
+            {
+                <div role="status" class="qr-message @_classThongBao">@_thongBao</div>
+            }
+            <div class="qr-manual">
+                <div class="qr-manual-heading"><RadzenIcon Icon="keyboard" /><strong>Nhập mã thủ công</strong><span>Thay thế khi không thể dùng camera</span></div>
+                <label class="qr-label" for="qr-manual-code">Mã QR, đường dẫn hoặc mã lịch (LH-…)</label>
+                <div class="qr-manual-form"><input id="qr-manual-code" class="qr-input" placeholder="Ví dụ: LH-0001" @bind="_maNhap" @bind:event="oninput" @onkeydown="XuLyPhim" /><button type="button" class="qr-btn qr-btn-primary" @onclick="KiemTraMa"><RadzenIcon Icon="verified_user" /> Kiểm tra mã</button></div>
+            </div>
+        </section>
+        <section class="qr-card qr-card-result">
+            <div class="qr-card-heading"><div><h2><RadzenIcon Icon="assignment_ind" /> Kết quả xác minh</h2><p>Đối chiếu lịch hẹn trước khi xác nhận khách vào hoặc ra cổng.</p></div></div>
+            @if (string.IsNullOrWhiteSpace(_maDaQuet))
+            {
+                <div class="qr-empty"><div class="qr-empty-icon"><RadzenIcon Icon="qr_code_2" /></div><strong>Đang chờ xác minh</strong><p>Quét mã bằng camera hoặc nhập mã lịch hẹn ở cột bên trái. Thông tin khách sẽ xuất hiện tại đây.</p><span class="qr-ready"><RadzenIcon Icon="check_circle" /> Chờ nhập hoặc quét mã</span></div>
+            }
+            else
+            {
+                <div class="qr-result">
+                    <div class="qr-status @(_lichTimThay == null ? "qr-status-error" : _lichTimThay.TrangThai == TrangThaiDaDuyet ? "qr-status-success" : "qr-status-warning")"><RadzenIcon Icon="@(_lichTimThay?.TrangThai == TrangThaiDaDuyet ? "verified" : "info")" /> @(_lichTimThay == null ? "Không tìm thấy lịch hẹn hợp lệ" : _lichTimThay.TrangThai == TrangThaiDaDuyet ? "Lịch hẹn đã được phê duyệt" : "Lịch hẹn: " + _lichTimThay.TrangThai)</div>
+                    <div class="qr-info-list"><div class="qr-info-row"><span>Mã QR</span><strong class="qr-code">@_maDaQuet</strong></div><div class="qr-info-row"><span>Trạng thái lịch</span><strong>@(_lichTimThay?.TrangThai ?? "Không tìm thấy")</strong></div><div class="qr-info-row"><span>Họ tên khách</span><strong>@(_lichTimThay?.HoTen ?? "Không tìm thấy")</strong></div><div class="qr-info-row"><span>Đơn vị tiếp đón</span><strong>@(_lichTimThay?.PhongBan ?? "Không tìm thấy")</strong></div><div class="qr-info-row"><span>Thời gian</span><strong>@(_lichTimThay == null ? "Không tìm thấy" : $"{_lichTimThay.BatDau:HH:mm dd/MM/yyyy} – {_lichTimThay.KetThuc:HH:mm dd/MM/yyyy}")</strong></div></div>
+                    @if (_lichTimThay != null)
+                    {
+                        <div class="qr-control">
+                            <h3><RadzenIcon Icon="security" /> Kiểm soát ra vào</h3>
+                            @if (CanXacNhanRaCong)
+                            {
+                                <p>Khách đang ở trong. Xác nhận thu lại thẻ trước khi cho khách ra.</p>
+                                <label class="qr-check">
+                                    <input type="checkbox" @bind="_hasNhanThe" /> Đã nhận lại thẻ khách
+                                </label>
+                                <div class="qr-actions">
+                                    <button type="button" class="qr-btn qr-btn-outline" @onclick="XacNhanRa">
+                                        <RadzenIcon Icon="logout" /> Xác nhận ra
+                                    </button>
+                                </div>
+                            }
+                            else if (_lichTimThay.TrangThai == TrangThaiDaDuyet)
+                            {
+                                <p>Có thể cho khách vào sớm khi lịch đã được duyệt và chưa đến giờ kết thúc.</p>
+                                <label class="qr-label" for="qr-card-code">Mã thẻ khách</label>
+                                <input id="qr-card-code" class="qr-input" @bind="_maThe" @bind:event="oninput" placeholder="Ví dụ: CT-101" />
+                                <div class="qr-actions">
+                                    <button type="button" class="qr-btn qr-btn-primary" @onclick="XacNhanVao">
+                                        <RadzenIcon Icon="login" /> Xác nhận vào
+                                    </button>
+                                </div>
+                            }
+                            else if (_lichTimThay.TrangThai == TrangThaiChoDuyet)
+                            {
+                                <p>Mở hồ sơ lịch hẹn để đối chiếu thông tin và phê duyệt trước khi cho khách vào.</p>
+                            }
+                            else
+                            {
+                                <p>Trạng thái hiện tại không có thao tác ra vào.</p>
+                            }
+                        </div>
+                        <button type="button" class="qr-btn qr-btn-outline qr-full" @onclick="MoTrangXacMinh"><RadzenIcon Icon="open_in_new" /> Đối chiếu hồ sơ lịch hẹn</button>
+                    }
+                    <button type="button" class="qr-btn qr-btn-quiet qr-full" @onclick="DatLai"><RadzenIcon Icon="restart_alt" /> Quét mã khác</button>
+                </div>
+            }
+        </section>
+    </div>
+    <div class="qr-footnote"><RadzenIcon Icon="shield" /> Thao tác vào / ra cổng được xử lý theo quyền tài khoản và ghi nhật ký nghiệp vụ.</div>
+</div>
+<style>
+    .qr-page {
+        --qr-green: #064734;
+        --qr-accent: #007a53;
+        --qr-border: #dbe7df;
+        --qr-muted: #708376;
+        width: 100%;
+        min-height: 100%;
+        padding: 16px 20px 28px;
+        background: #f3f7f4;
+        color: #193e2e;
+        font: 14px 'Segoe UI',Arial,sans-serif;
+        box-sizing: border-box
+    }
+
+        .qr-page * {
+            box-sizing: border-box
+        }
+
+    .qr-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #637b6b;
+    }
+
+        .qr-breadcrumb a {
+            color: #637b6b;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+            .qr-breadcrumb a:hover {
+                color: #064734;
+            }
+
+        .qr-breadcrumb .rzi {
+            font-size: 18px;
+        }
+
+    .qr-breadcrumb-sep {
+        color: #9baa9e;
+    }
+
+    .qr-heading {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 16px 19px;
+        background: #fff;
+        border-radius: 12px;
+        margin-bottom: 12px;
+    }
+
+    .qr-heading-icon {
+        height: 44px;
+        width: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: #e8f1eb;
+        color: #375e49;
+        flex-shrink: 0;
+    }
+
+        .qr-heading-icon .rzi {
+            font-size: 24px;
+        }
+
+    .qr-heading-copy {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .qr-heading h1 {
+        margin: 0 0 3px;
+        font-size: 24px;
+        line-height: 1.25;
+        color: #3e4340;
+        font-weight: 750;
+    }
+
+    .qr-heading p, .qr-card-heading p {
+        margin: 0;
+        color: #66736a;
+        line-height: 1.45;
+    }
+
+    .qr-heading-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 13px;
+        border: 1px solid #cfdfd4;
+        border-radius: 8px;
+        background: #fff;
+        color: #07583e;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+        .qr-heading-back:hover {
+            background: #f1f7f3;
+            color: #064734;
+        }
+
+        .qr-heading-back .rzi {
+            font-size: 21px;
+        }
+
+    .qr-system-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0 0 12px 2px;
+        color: #17613f;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .qr-live-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #24b579;
+        margin-right: 5px;
+        box-shadow: 0 0 0 3px #d5f4e5
+    }
+
+    .qr-layout {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 18px;
+        align-items: stretch
+    }
+
+    .qr-card {
+        min-width: 0;
+        border: 1px solid var(--qr-border);
+        background: #fff;
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(11,65,39,.035)
+    }
+
+    .qr-card-heading {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 16px
+    }
+
+        .qr-card-heading h2 {
+            margin: 0 0 6px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #064734;
+            font-size: 18px;
+            font-weight: 700
+        }
+
+            .qr-card-heading h2 .rzi {
+                font-size: 23px;
+                color: #007a53
+            }
+
+    .qr-camera-state {
+        border: 1px solid #dbe7df;
+        background: #f6faf7;
+        color: #54705e;
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-size: 11px;
+        white-space: nowrap
+    }
+
+    .qr-camera {
+        height: 295px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 11px;
+        background: #10251d
+    }
+
+        .qr-camera video {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+    .qr-camera-placeholder {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: #142820;
+        color: #d3e3d8
+    }
+
+        .qr-camera-placeholder .rzi {
+            font-size: 40px;
+            color: #a5c3b1
+        }
+
+        .qr-camera-placeholder strong {
+            font-size: 15px
+        }
+
+        .qr-camera-placeholder span {
+            font-size: 12px;
+            color: #9eb8a7
+        }
+
+    .qr-scan-frame {
+        pointer-events: none;
+        position: absolute;
+        inset: 18% 27%;
+        z-index: 2
+    }
+
+        .qr-scan-frame i {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-color: #6de6aa;
+            border-style: solid
+        }
+
+            .qr-scan-frame i:nth-child(1) {
+                left: 0;
+                top: 0;
+                border-width: 3px 0 0 3px;
+                border-radius: 5px 0 0 0
+            }
+
+            .qr-scan-frame i:nth-child(2) {
+                right: 0;
+                top: 0;
+                border-width: 3px 3px 0 0;
+                border-radius: 0 5px 0 0
+            }
+
+            .qr-scan-frame i:nth-child(3) {
+                left: 0;
+                bottom: 0;
+                border-width: 0 0 3px 3px;
+                border-radius: 0 0 0 5px
+            }
+
+            .qr-scan-frame i:nth-child(4) {
+                right: 0;
+                bottom: 0;
+                border-width: 0 3px 3px 0;
+                border-radius: 0 0 5px 0
+            }
+
+    .qr-camera-live {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        z-index: 3;
+        color: #fff;
+        background: #153e2dc9;
+        border: 1px solid #578c71;
+        border-radius: 20px;
+        padding: 7px 10px;
+        font-size: 11px;
+        font-weight: 700
+    }
+
+    .qr-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap
+    }
+
+    .qr-camera-actions {
+        margin: 12px 0 0
+    }
+
+    .qr-btn {
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 9px 15px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        font: 600 13px 'Segoe UI',Arial,sans-serif;
+        cursor: pointer;
+        transition: background .15s,border-color .15s
+    }
+
+        .qr-btn .rzi {
+            font-size: 19px
+        }
+
+    .qr-btn-primary {
+        background: #007a53;
+        color: #fff
+    }
+
+        .qr-btn-primary:hover:not(:disabled) {
+            background: #005e40
+        }
+
+    .qr-btn-outline {
+        background: #fff;
+        color: #07583e;
+        border-color: #cbded2
+    }
+
+        .qr-btn-outline:hover:not(:disabled) {
+            background: #f0f8f3
+        }
+
+    .qr-btn-quiet {
+        background: #f5f8f6;
+        color: #305a43;
+        border-color: #e4ede6
+    }
+
+    .qr-btn:disabled {
+        opacity: .48;
+        cursor: not-allowed
+    }
+
+    .qr-btn:focus-visible, .qr-input:focus-visible {
+        outline: 3px solid #a6d8c1;
+        outline-offset: 2px
+    }
+
+    .qr-full {
+        width: 100%;
+        margin-top: 10px
+    }
+
+    .qr-manual {
+        border: 1px solid #e1ebe4;
+        background: #f8faf8;
+        border-radius: 11px;
+        padding: 15px;
+        margin-top: 18px
+    }
+
+    .qr-manual-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+        color: #064734
+    }
+
+        .qr-manual-heading .rzi {
+            font-size: 20px
+        }
+
+        .qr-manual-heading span {
+            margin-left: auto;
+            color: #809185;
+            font-size: 11px
+        }
+
+    .qr-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #365844;
+        font-size: 12px;
+        font-weight: 650
+    }
+
+    .qr-manual-form {
+        display: flex;
+        gap: 9px
+    }
+
+    .qr-input {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        padding: 10px 12px;
+        background: #fff;
+        border: 1px solid #cfdfd4;
+        border-radius: 8px;
+        font: 14px 'Segoe UI',Arial,sans-serif;
+        color: #193e2e
+    }
+
+    .qr-manual-form .qr-input {
+        flex: 1
+    }
+
+    .qr-manual-form .qr-btn {
+        white-space: nowrap
+    }
+
+    .qr-message {
+        margin-top: 12px;
+        padding: 11px 13px;
+        border-radius: 8px;
+        font-size: 13px;
+        overflow-wrap: anywhere
+    }
+
+        .qr-message.success {
+            color: #17613f;
+            background: #e8f6ed;
+            border: 1px solid #bce1c9
+        }
+
+        .qr-message.error {
+            color: #a32e3d;
+            background: #fff1f2;
+            border: 1px solid #f2c7cc
+        }
+
+    .qr-empty {
+        min-height: 445px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 12px
+    }
+
+    .qr-empty-icon {
+        height: 85px;
+        width: 85px;
+        display: grid;
+        place-items: center;
+        border-radius: 20px;
+        background: #edf6f0;
+        color: #7eb49a
+    }
+
+        .qr-empty-icon .rzi {
+            font-size: 48px
+        }
+
+    .qr-empty strong {
+        font-size: 18px;
+        color: #164b33
+    }
+
+    .qr-empty p {
+        max-width: 325px;
+        line-height: 1.65;
+        color: #728778;
+        margin: 0
+    }
+
+    .qr-ready {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 30px;
+        background: #eaf7ef;
+        color: #147149;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 650;
+        margin-top: 6px
+    }
+
+        .qr-ready .rzi {
+            font-size: 17px
+        }
+
+    .qr-result {
+        display: flex;
+        flex-direction: column;
+        gap: 10px
+    }
+
+    .qr-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700
+    }
+
+    .qr-status-success {
+        background: #eaf7ee;
+        color: #146a43;
+        border: 1px solid #bce1c9
+    }
+
+    .qr-status-warning {
+        background: #fff7e7;
+        color: #8b6118;
+        border: 1px solid #f0dbad
+    }
+
+    .qr-status-error {
+        background: #fff1f2;
+        color: #a32e3d;
+        border: 1px solid #f2c7cc
+    }
+
+    .qr-info-list {
+        padding: 2px 0
+    }
+
+    .qr-info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 11px 0;
+        border-bottom: 1px solid #edf1ed
+    }
+
+        .qr-info-row span {
+            color: #75877a;
+            flex: 0 0 33%
+        }
+
+        .qr-info-row strong {
+            text-align: right;
+            color: #214e36;
+            font-weight: 650;
+            overflow-wrap: anywhere
+        }
+
+    .qr-code {
+        font: 12px Consolas,monospace
+    }
+
+    .qr-control {
+        padding: 15px;
+        background: #f7faf8;
+        border: 1px solid #e1ebe4;
+        border-radius: 10px
+    }
+
+        .qr-control h3 {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin: 0 0 8px;
+            font-size: 15px;
+            color: #064734
+        }
+
+        .qr-control p {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #708376;
+            margin: 0 0 13px
+        }
+
+    .qr-check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 12px 0;
+        font-size: 13px;
+        color: #365844
+    }
+
+        .qr-check input {
+            accent-color: #007a53
+        }
+
+    .qr-footnote {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 15px;
+        color: #819487;
+        font-size: 12px
+    }
+
+        .qr-footnote .rzi {
+            font-size: 16px
+        }
+
+    @@media (max-width: 1150px) {
+        .qr-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .qr-empty {
+            min-height: 300px;
+        }
+    }
+
+    @@media (max-width: 650px) {
+        .qr-page {
+            padding: 12px;
+        }
+
+        .qr-heading {
+            align-items: flex-start;
+            padding: 14px;
+            flex-wrap: wrap;
+        }
+
+            .qr-heading h1 {
+                font-size: 21px;
+            }
+
+        .qr-heading-back {
+            margin-left: 57px;
+        }
+
+        .qr-card {
+            padding: 15px;
+        }
+
+        .qr-camera {
+            height: 240px;
+        }
+
+        .qr-manual-form {
+            flex-direction: column;
+        }
+
+        .qr-manual-heading span {
+            display: none;
+        }
+
+        .qr-card-heading {
+            flex-direction: column;
+        }
+
+        .qr-info-row {
+            font-size: 12px;
+        }
+    }
+
+    /* Giao diện nghiệp vụ đồng bộ với trang Đặt lịch hẹn.
+                       Chỉ tác động lớp trình bày, không thay đổi xử lý quét QR. */
+    .qr-page {
+        --qr-green: #064734;
+        --qr-accent: #007449;
+        --qr-border: #dce6df;
+        --qr-muted: #64766b;
+        background: #f4f7f5;
+        color: #243d30;
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        padding: 16px 20px 30px;
+    }
+
+    .qr-heading, .qr-card {
+        border: 1px solid var(--qr-border);
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: none;
+    }
+
+    .qr-heading {
+        padding: 14px 18px;
+        margin-bottom: 10px;
+    }
+
+    .qr-heading-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 6px;
+    }
+
+    .qr-heading h1 {
+        color: #263b30;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .qr-card {
+        padding: 20px;
+    }
+
+    .qr-card-heading h2 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #064734;
+    }
+
+    .qr-card-heading p, .qr-heading p {
+        color: #63766a;
+        font-size: 13px;
+    }
+
+    .qr-system-status {
+        color: #456a54;
+        font-weight: 600;
+    }
+
+    .qr-live-dot {
+        box-shadow: none;
+        background: #168356;
+    }
+
+    .qr-camera {
+        border-radius: 6px;
+        border: 1px solid #d3ddd6;
+    }
+
+    .qr-camera-live {
+        border-radius: 5px;
+    }
+
+    .qr-btn, .qr-input, .qr-heading-back {
+        border-radius: 6px;
+    }
+
+    .qr-btn {
+        font-size: 13px;
+        font-weight: 600;
+        min-height: 40px;
+    }
+
+    .qr-btn-primary {
+        background: #007449;
+    }
+
+        .qr-btn-primary:hover:not(:disabled) {
+            background: #005a38;
+        }
+
+    .qr-btn:disabled {
+        opacity: .6;
+    }
+
+    .qr-manual, .qr-control {
+        border-radius: 7px;
+        background: #f8faf9;
+    }
+
+    .qr-empty {
+        min-height: 340px;
+    }
+
+    .qr-empty-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 8px;
+    }
+
+        .qr-empty-icon .rzi {
+            font-size: 35px;
+        }
+
+    .qr-empty strong {
+        font-size: 16px;
+    }
+
+    .qr-ready {
+        border-radius: 6px;
+        background: #edf4ef;
+    }
+
+    .qr-status {
+        border-radius: 6px;
+    }
+
+    .qr-info-row {
+        align-items: baseline;
+    }
+
+        .qr-info-row strong {
+            color: #253d30;
+        }
+
+    .qr-footnote {
+        color: #607568;
+    }
+
+    @@media (max-width: 650px) {
+        .qr-page {
+            padding: 12px;
+        }
+
+        .qr-heading {
+            padding: 13px;
+        }
+
+        .qr-card {
+            padding: 14px;
+        }
+
+        .qr-heading-back {
+            margin-left: 0;
+        }
+    }
+    /* DONG BO TYPOGRAPHY - HE THONG QUAN LY KHACH RA VAO */
+    .qr-page {
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #193e2e;
+    }
+
+        .qr-page .qr-breadcrumb {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .qr-page .qr-heading h1 {
+            font-size: 21px;
+            font-weight: 700;
+            line-height: 1.35;
+            letter-spacing: -.2px;
+            color: #163c2c;
+        }
+
+        .qr-page .qr-card-heading h2 {
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1.35;
+            letter-spacing: -.15px;
+        }
+
+        .qr-page .qr-card-heading p, .qr-page .qr-heading p {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #607569;
+        }
+
+        .qr-page .qr-system-status, .qr-page .qr-camera-state,
+        .qr-page .qr-ready, .qr-page .qr-footnote {
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .qr-page .qr-btn, .qr-page .qr-heading-back {
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 650;
+            line-height: 1.4;
+            min-height: 40px;
+        }
+
+        .qr-page .qr-input {
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.45;
+            min-height: 42px;
+        }
+
+            .qr-page .qr-input::placeholder {
+                color: #7a8c80;
+                opacity: 1;
+            }
+
+        .qr-page .qr-manual-heading strong,
+        .qr-page .qr-empty strong {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .qr-page .qr-manual-heading span {
+            font-size: 12px;
+        }
+
+        .qr-page .qr-label, .qr-page .qr-check {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.45;
+        }
+
+        .qr-page .qr-camera-placeholder strong {
+            font-size: 15px;
+        }
+
+        .qr-page .qr-camera-placeholder span {
+            font-size: 13px;
+        }
+
+        .qr-page .qr-empty p {
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .qr-page .qr-message, .qr-page .qr-status {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .qr-page .qr-info-row {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+            .qr-page .qr-info-row span {
+                color: #607569;
+            }
+
+            .qr-page .qr-info-row strong {
+                font-size: 14px;
+                font-weight: 650;
+            }
+
+            .qr-page .qr-info-row .qr-code {
+                font-family: Consolas, monospace;
+                font-size: 12px;
+            }
+
+        .qr-page .qr-control h3 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .qr-page .qr-control p {
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .qr-page .qr-heading-icon .rzi {
+            font-size: 23px;
+        }
+
+        .qr-page .qr-card-heading h2 .rzi {
+            font-size: 21px;
+        }
+
+    @@media (max-width: 650px) {
+        .qr-page .qr-heading h1 {
+            font-size: 20px;
+        }
+
+        .qr-page .qr-card-heading h2 {
+            font-size: 18px;
+        }
+
+        .qr-page .qr-info-row {
+            font-size: 13px;
+        }
+    }
+
+    /* Giao diện chuẩn tham chiếu: Danh sách khách đang ở trong */
+    .qr-page {
+        --qr-green: #004b38;
+        --qr-accent: #007451;
+        --qr-border: #d8e5dc;
+        --qr-muted: #697e71;
+        background: #f3f7f4;
+        color: #173e31;
+        padding: 18px 20px 28px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+        .qr-page .qr-breadcrumb {
+            margin-bottom: 12px;
+            color: #4f6c5e;
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+            .qr-page .qr-breadcrumb a {
+                color: #4f6c5e;
+            }
+
+        .qr-page .qr-heading {
+            background: #fff;
+            border: 1px solid #d8e5dc;
+            border-radius: 8px;
+            padding: 13px 16px;
+            margin-bottom: 12px;
+            box-shadow: none;
+        }
+
+        .qr-page .qr-heading-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            background: #edf5ef;
+            color: #0b6a48;
+        }
+
+            .qr-page .qr-heading-icon .rzi {
+                font-size: 22px;
+            }
+
+        .qr-page .qr-heading h1 {
+            margin: 0;
+            color: #103d2e;
+            font-size: 22px;
+            font-weight: 600;
+            line-height: 1.35;
+            letter-spacing: 0;
+        }
+
+        .qr-page .qr-heading-back {
+            min-height: 40px;
+            padding: 8px 13px;
+            border: 1px solid #d5e4d9;
+            background: #fff;
+            border-radius: 6px;
+            color: #006d4a;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: none;
+        }
+
+        .qr-page .qr-system-status {
+            margin: 1px 0 12px 2px;
+            color: #426c55;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .qr-page .qr-live-dot {
+            background: #16845a;
+            box-shadow: none;
+        }
+
+        .qr-page .qr-layout {
+            gap: 12px;
+            grid-template-columns: 1.05fr 1fr;
+        }
+
+        .qr-page .qr-card {
+            background: #fff;
+            border: 1px solid #d8e5dc;
+            border-radius: 8px;
+            box-shadow: none;
+            padding: 20px;
+        }
+
+        .qr-page .qr-card-heading {
+            margin-bottom: 17px;
+        }
+
+            .qr-page .qr-card-heading h2 {
+                color: #064e39;
+                font-size: 19px;
+                font-weight: 600;
+                line-height: 1.35;
+                margin-bottom: 5px;
+                letter-spacing: 0;
+            }
+
+                .qr-page .qr-card-heading h2 .rzi {
+                    color: #007451;
+                    font-size: 21px;
+                }
+
+            .qr-page .qr-card-heading p {
+                color: #718478;
+                font-size: 13px;
+                font-weight: 400;
+            }
+
+        .qr-page .qr-camera-state {
+            background: #edf5ef;
+            border: 1px solid #d8e5dc;
+            color: #2d6a4d;
+            border-radius: 5px;
+            font-size: 12px;
+            padding: 6px 9px;
+        }
+
+        .qr-page .qr-camera {
+            border-radius: 6px;
+            border: 1px solid #d8e5dc;
+        }
+
+        .qr-page .qr-camera-live {
+            border-radius: 5px;
+        }
+
+        .qr-page .qr-btn {
+            min-height: 40px;
+            border-radius: 6px;
+            padding: 8px 13px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background-color .12s, border-color .12s;
+            box-shadow: none;
+        }
+
+        .qr-page .qr-btn-primary {
+            background: #007451;
+            border-color: #007451;
+            color: #fff;
+        }
+
+            .qr-page .qr-btn-primary:hover:not(:disabled) {
+                background: #005c40;
+                border-color: #005c40;
+            }
+
+        .qr-page .qr-btn-outline {
+            background: #fff;
+            color: #006c49;
+            border-color: #d5e4d9;
+        }
+
+        .qr-page .qr-btn-quiet {
+            background: #f4f8f5;
+            color: #315c44;
+            border-color: #dce8df;
+        }
+
+        .qr-page .qr-btn:disabled {
+            opacity: .55;
+        }
+
+        .qr-page .qr-input {
+            min-height: 40px;
+            background: #fff;
+            border: 1px solid #d3e2d8;
+            border-radius: 6px;
+            color: #173e31;
+            font: 14px 'Segoe UI',Arial,sans-serif;
+        }
+
+            .qr-page .qr-input::placeholder {
+                color: #81958a;
+                opacity: 1;
+            }
+
+        .qr-page .qr-manual, .qr-page .qr-control {
+            background: #f8faf8;
+            border: 1px solid #e0e9e2;
+            border-radius: 7px;
+            padding: 15px;
+        }
+
+        .qr-page .qr-manual-heading {
+            color: #064e39;
+        }
+
+            .qr-page .qr-manual-heading strong {
+                font-size: 14px;
+                font-weight: 600;
+            }
+
+            .qr-page .qr-manual-heading span {
+                color: #75897c;
+                font-size: 12px;
+            }
+
+        .qr-page .qr-label {
+            color: #3b5d49;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .qr-page .qr-empty {
+            min-height: 340px;
+        }
+
+        .qr-page .qr-empty-icon {
+            width: 66px;
+            height: 66px;
+            border-radius: 8px;
+            background: #eef5f0;
+        }
+
+            .qr-page .qr-empty-icon .rzi {
+                font-size: 34px;
+            }
+
+        .qr-page .qr-empty strong {
+            font-size: 16px;
+            font-weight: 600;
+            color: #174b36;
+        }
+
+        .qr-page .qr-empty p {
+            font-size: 13px;
+            color: #718478;
+        }
+
+        .qr-page .qr-ready {
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .qr-page .qr-status {
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .qr-page .qr-info-row {
+            font-size: 14px;
+            border-color: #e8eee9;
+        }
+
+            .qr-page .qr-info-row span {
+                color: #718478;
+            }
+
+            .qr-page .qr-info-row strong {
+                color: #214b36;
+                font-size: 14px;
+                font-weight: 600;
+            }
+
+        .qr-page .qr-control h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .qr-page .qr-footnote {
+            color: #718478;
+            font-size: 12px;
+        }
+
+    @@media (max-width: 1150px) {
+        .qr-page .qr-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 650px) {
+        .qr-page {
+            padding: 12px;
+        }
+
+            .qr-page .qr-heading {
+                padding: 12px;
+                flex-wrap: wrap;
+            }
+
+                .qr-page .qr-heading h1 {
+                    font-size: 20px;
+                }
+
+            .qr-page .qr-heading-back {
+                margin-left: 0;
+            }
+
+            .qr-page .qr-card {
+                padding: 14px;
+            }
+
+            .qr-page .qr-card-heading h2 {
+                font-size: 18px;
+            }
+
+            .qr-page .qr-manual-form {
+                flex-direction: column;
+            }
+    }
+</style>
+
+@code {
+    private const int ThoiGianChoKhoiDongCameraMs = 100;
+    private const int DoDaiTienToMaQr = 5;
+    private const int DoDaiTienToMaLichHen = 3;
+
+    private const string DuongDanModuleJs = "/js/quetqr.js";
+    private const string DuongDanDatLichHen = "/dat-lich-hen";
+    private const string TienToThamSoMaQr = "maqr=";
+    private const string TienToMaLichHen = "LH-";
+    private const string DinhDangGuidKhongGachNgang = "N";
+    private const string PhimEnter = "Enter";
+    private const string LopThongBaoThanhCong = "success";
+    private const string LopThongBaoLoi = "error";
+    private const string TrangThaiDaDuyet = "Đã duyệt";
+    private const string TrangThaiChoDuyet = "Chờ duyệt";
+    private const string TenQuyenXacNhanRaBangQr = "XacNhanRaBangQR";
+    private const string TaiKhoanKhongXacDinh = "KhongXacDinh";
+
+    private string _maNhap = string.Empty;
+    private string _maThe = string.Empty;
+    private string _maDaQuet = string.Empty;
+    private string _thongBao = string.Empty;
+    private string _classThongBao = LopThongBaoLoi;
+
+    private bool _hasNhanThe;
+    private bool _isDangQuet;
+    private bool _isDangKhoiDong;
+    private bool _isDaHuy;
+
+    private int? _idLuotVao;
+    private KhoLichHen.LichHen? _lichTimThay;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<QuetQR>? _dotNetRef;
+
+    /// <summary>
+    /// Nhận mã QR được truyền từ tham số truy vấn trên đường dẫn URL.
+    /// </summary>
+    [SupplyParameterFromQuery(Name = "maqr")]
+    private string? MaQrTuDuongDan { get; set; }
+
+    /// <summary>
+    /// Xác định xem lượt khách hiện tại có đang ở trong Học viện và cần xác nhận ra cổng hay không.
+    /// </summary>
+    private bool CanXacNhanRaCong
+    {
+        get
+        {
+            return _idLuotVao.HasValue &&
+                DuLieuKhach.DanhSachKhach.Any(khach => khach.IdKhachRaVao == _idLuotVao && !khach.GioRa.HasValue);
+        }
+    }
+
+    /// <summary>
+    /// Thiết lập mã nhập và tự động kiểm tra khi nhận được tham số mã QR từ đường dẫn.
+    /// </summary>
+    protected override void OnParametersSet()
+    {
+        if (string.IsNullOrWhiteSpace(MaQrTuDuongDan))
+        {
+            return;
+        }
+
+        _maNhap = MaQrTuDuongDan;
+        KiemTraMa();
+    }
+
+    /// <summary>
+    /// Tiếp nhận mã QR do trình quét camera trên trình duyệt gửi về thông qua JS Interop.
+    /// </summary>
+    /// <param name="maQrQuetDuoc">Chuỗi mã QR đọc được từ camera.</param>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho quá trình xử lý mã QR.</returns>
+    [JSInvokable("NhanMaQR")]
+    public async Task NhanMaQrAsync(string maQrQuetDuoc)
+    {
+        if (_isDaHuy)
+        {
+            return;
+        }
+
+        await InvokeAsync(() =>
+        {
+            _maNhap = maQrQuetDuoc;
+            KiemTraMa();
+            StateHasChanged();
+        });
+    }
+
+    /// <summary>
+    /// Dừng trình quét camera và giải phóng các tài nguyên JavaScript của trang khi hủy component.
+    /// </summary>
+    /// <returns>Một <see cref="ValueTask"/> đại diện cho quá trình giải phóng tài nguyên bất đồng bộ.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        _isDaHuy = true;
+
+        try
+        {
+            if (_module != null)
+            {
+                await _module.InvokeVoidAsync("stop");
+                await _module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+
+        _dotNetRef?.Dispose();
+    }
+
+    /// <summary>
+    /// Xác nhận cho khách vào cổng dựa trên lịch hẹn đã được phê duyệt và ghi nhật ký hệ thống.
+    /// </summary>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho thao tác xác nhận vào cổng.</returns>
+    private async Task XacNhanVao()
+    {
+        if (_lichTimThay is not { } lichHen)
+        {
+            return;
+        }
+
+        string maThe = _maThe.Trim();
+        AuthenticationState trangThaiXacThuc = await XacThuc.GetAuthenticationStateAsync();
+        ClaimsPrincipal nguoiDung = trangThaiXacThuc.User;
+
+        var ketQuaVaoCong = await DuLieuKhach.XacNhanVaoCongTuLichHenAsync(lichHen.Id, maThe, nguoiDung);
+        if (string.Equals(_maDaQuet, lichHen.MaQr, StringComparison.OrdinalIgnoreCase))
+        {
+            CapNhatKetQua(lichHen.MaQr, null);
+            _classThongBao = ketQuaVaoCong.ThanhCong ? LopThongBaoThanhCong : LopThongBaoLoi;
+            _thongBao = ketQuaVaoCong.ThongBao;
+        }
+
+        if (ketQuaVaoCong.ThanhCong)
+        {
+            try
+            {
+                await GhiNhatKyQrAsync(
+                    "QR - Khách vào cổng",
+                    ketQuaVaoCong.IdKhach,
+                    $"Lịch hẹn LH-{lichHen.Id:D4} đã vào cổng");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                _thongBao += " Chưa ghi được nhật ký.";
+            }
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Xác nhận cho khách ra cổng, kiểm tra thu hồi thẻ và ghi nhật ký hệ thống.
+    /// </summary>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho thao tác xác nhận ra cổng.</returns>
+    private async Task XacNhanRa()
+    {
+        if (!CanXacNhanRaCong || !_idLuotVao.HasValue)
+        {
+            BaoLoi("Chưa có lượt vào hợp lệ.");
+            return;
+        }
+
+        if (!_hasNhanThe)
+        {
+            _classThongBao = LopThongBaoLoi;
+            _thongBao = "Hãy tích Đã nhận lại thẻ khách rồi bấm Xác nhận ra.";
+            return;
+        }
+
+        int idKhach = _idLuotVao.Value;
+        bool hasDaNhanThe = _hasNhanThe;
+        AuthenticationState trangThaiXacThuc = await XacThuc.GetAuthenticationStateAsync();
+        ClaimsPrincipal nguoiDung = trangThaiXacThuc.User;
+
+        AuthorizationResult ketQuaPhanQuyen = await PhanQuyen.AuthorizeAsync(nguoiDung, TenQuyenXacNhanRaBangQr);
+        if (!ketQuaPhanQuyen.Succeeded)
+        {
+            BaoLoi("Bạn không có quyền xác nhận khách ra bằng QR.");
+            return;
+        }
+
+        DateTime thoiGianRa = DateTime.Now;
+        var ketQuaRaCong = await DuLieuKhach.XacNhanRaCongAsync(
+            idKhach,
+            thoiGianRa,
+            hasDaNhanThe,
+            nguoiDung);
+
+        _classThongBao = ketQuaRaCong.ThanhCong ? LopThongBaoThanhCong : LopThongBaoLoi;
+        _thongBao = ketQuaRaCong.ThongBao;
+
+        if (ketQuaRaCong.ThanhCong)
+        {
+            if (_idLuotVao == idKhach && _lichTimThay is { } lichHen)
+            {
+                CapNhatKetQua(lichHen.MaQr, null);
+                _thongBao = ketQuaRaCong.ThongBao;
+            }
+
+            try
+            {
+                await GhiNhatKyQrAsync(
+                    "QR - Khách ra cổng",
+                    idKhach,
+                    $"Lượt {ketQuaRaCong.MaLuot} đã ra cổng lúc {thoiGianRa:HH:mm dd/MM/yyyy}. Đã nhận lại thẻ: {(hasDaNhanThe ? "Có" : "Không")}",
+                    true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                _thongBao += " Chưa ghi được nhật ký.";
+            }
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Nạp module JavaScript và khởi động camera để quét mã QR trực tiếp.
+    /// </summary>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho quá trình bật camera.</returns>
+    private async Task BatCamera()
+    {
+        if (_isDangQuet || _isDangKhoiDong || _isDaHuy)
+        {
+            return;
+        }
+
+        _isDangKhoiDong = true;
+        _thongBao = string.Empty;
+
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+            await Task.Delay(ThoiGianChoKhoiDongCameraMs);
+
+            if (_isDaHuy)
+            {
+                return;
+            }
+
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", DuongDanModuleJs);
+            _dotNetRef ??= DotNetObjectReference.Create(this);
+
+            await _module.InvokeVoidAsync("start", _dotNetRef);
+
+            if (_isDaHuy)
+            {
+                return;
+            }
+
+            _isDangQuet = true;
+            _classThongBao = LopThongBaoThanhCong;
+            _thongBao = "Camera đã được khởi động.";
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or InvalidOperationException)
+        {
+            _isDangQuet = false;
+            _classThongBao = LopThongBaoLoi;
+            _thongBao = "Không mở được camera: " + ex.Message;
+        }
+        finally
+        {
+            _isDangKhoiDong = false;
+
+            if (!_isDaHuy)
+            {
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Dừng luồng quét video từ camera trên trình duyệt.
+    /// </summary>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho quá trình tắt camera.</returns>
+    private async Task TatCamera()
+    {
+        try
+        {
+            if (_module != null)
+            {
+                await _module.InvokeVoidAsync("stop");
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (Exception ex) when (ex is JSException or TaskCanceledException or InvalidOperationException)
+        {
+            _classThongBao = LopThongBaoLoi;
+            _thongBao = "Không thể tắt camera: " + ex.Message;
+        }
+        finally
+        {
+            _isDangQuet = false;
+        }
+    }
+
+    /// <summary>
+    /// Lắng nghe phím Enter trên ô nhập mã thủ công để kích hoạt kiểm tra mã.
+    /// </summary>
+    /// <param name="suKienBanPhim">Thông tin sự kiện bàn phím.</param>
+    private void XuLyPhim(KeyboardEventArgs suKienBanPhim)
+    {
+        if (suKienBanPhim.Key == PhimEnter)
+        {
+            KiemTraMa();
+        }
+    }
+
+    /// <summary>
+    /// Phân tích, kiểm tra tính hợp lệ của mã QR, đường dẫn URL hoặc mã lịch hẹn (LH-XXXX) và đối chiếu dữ liệu.
+    /// </summary>
+    private void KiemTraMa()
+    {
+        string maCanKiemTra = _maNhap.Trim();
+
+        if (string.IsNullOrWhiteSpace(maCanKiemTra))
+        {
+            BaoLoi("Vui lòng nhập hoặc quét mã QR.");
+            return;
+        }
+
+        if (Uri.TryCreate(maCanKiemTra, UriKind.Absolute, out Uri? duongDanUri))
+        {
+            if (duongDanUri.Scheme != Uri.UriSchemeHttps &&
+                duongDanUri.Scheme != Uri.UriSchemeHttp)
+            {
+                BaoLoi("Đường dẫn QR không hợp lệ.");
+                return;
+            }
+
+            if (!string.Equals(
+                duongDanUri.AbsolutePath.TrimEnd('/'),
+                DuongDanDatLichHen,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                BaoLoi("QR không thuộc chức năng lịch hẹn.");
+                return;
+            }
+
+            string[] danhSachThamSo = duongDanUri.Query.TrimStart('?')
+                .Split('&', StringSplitOptions.RemoveEmptyEntries);
+
+            string? thamSoMaQr = danhSachThamSo.FirstOrDefault(thamSo =>
+                thamSo.StartsWith(TienToThamSoMaQr, StringComparison.OrdinalIgnoreCase));
+
+            if (thamSoMaQr == null)
+            {
+                BaoLoi("Không tìm thấy mã xác thực.");
+                return;
+            }
+
+            maCanKiemTra = Uri.UnescapeDataString(thamSoMaQr.Substring(DoDaiTienToMaQr));
+        }
+
+        bool isMaLichHen = maCanKiemTra.StartsWith(TienToMaLichHen, StringComparison.OrdinalIgnoreCase) &&
+            int.TryParse(maCanKiemTra.AsSpan(DoDaiTienToMaLichHen), out int idPhanTich) &&
+            idPhanTich > 0;
+
+        int? idLichHen = isMaLichHen ? int.Parse(maCanKiemTra.AsSpan(DoDaiTienToMaLichHen)) : null;
+
+        if (!idLichHen.HasValue && !Guid.TryParseExact(maCanKiemTra, DinhDangGuidKhongGachNgang, out _))
+        {
+            BaoLoi("Vui lòng nhập mã QR hoặc mã lịch hẹn dạng LH-0001.");
+            return;
+        }
+
+        _maThe = string.Empty;
+        _hasNhanThe = false;
+        CapNhatKetQua(maCanKiemTra, idLichHen);
+    }
+
+    /// <summary>
+    /// Tra cứu lịch hẹn trong kho dữ liệu và cập nhật trạng thái hiển thị kết quả xác minh.
+    /// </summary>
+    /// <param name="maQr">Chuỗi mã QR cần tra cứu.</param>
+    /// <param name="idLichHen">Mã định danh số của lịch hẹn (nếu tra cứu theo dạng LH-XXXX).</param>
+    private void CapNhatKetQua(string maQr, int? idLichHen)
+    {
+        lock (KhoLichHen.Khoa)
+        {
+            KhoLichHen.LichHen? lichGoc = KhoLichHen.Kho.FirstOrDefault(lich =>
+                idLichHen.HasValue
+                    ? lich.Id == idLichHen.Value
+                    : string.Equals(lich.MaQr, maQr, StringComparison.OrdinalIgnoreCase));
+
+            _lichTimThay = lichGoc == null ? null : new KhoLichHen.LichHen
+            {
+                Id = lichGoc.Id,
+                MaQr = lichGoc.MaQr,
+                HoTen = lichGoc.HoTen,
+                CCCD = lichGoc.CCCD,
+                SoDienThoai = lichGoc.SoDienThoai,
+                DonViKhach = lichGoc.DonViKhach,
+                SoNguoiDiCung = lichGoc.SoNguoiDiCung,
+                BienSoXe = lichGoc.BienSoXe,
+                NguoiTiepDon = lichGoc.NguoiTiepDon,
+                PhongBan = lichGoc.PhongBan,
+                PhongHop = lichGoc.PhongHop,
+                BatDau = lichGoc.BatDau,
+                KetThuc = lichGoc.KetThuc,
+                MucDich = lichGoc.MucDich,
+                TrangThai = lichGoc.TrangThai
+            };
+        }
+
+        _maDaQuet = _lichTimThay?.MaQr ?? string.Empty;
+        int? idTimThay = _lichTimThay?.Id;
+
+        _idLuotVao = idTimThay.HasValue
+            ? DuLieuKhach.DanhSachKhach.FirstOrDefault(khach =>
+                khach.IdLichHen == idTimThay && !khach.GioRa.HasValue)?.IdKhachRaVao
+            : null;
+
+        _classThongBao = _lichTimThay == null ? LopThongBaoLoi : LopThongBaoThanhCong;
+        _thongBao = _lichTimThay == null
+            ? "Không tìm thấy lịch hẹn tương ứng."
+            : "Đã nhận diện mã QR. Trạng thái: " + _lichTimThay.TrangThai;
+    }
+
+    /// <summary>
+    /// Điều hướng sang trang quản lý đặt lịch hẹn để đối chiếu chi tiết hồ sơ theo mã QR.
+    /// </summary>
+    private void MoTrangXacMinh()
+    {
+        if (string.IsNullOrWhiteSpace(_maDaQuet))
+        {
+            return;
+        }
+
+        Navigation.NavigateTo($"{DuongDanDatLichHen}?{TienToThamSoMaQr}{Uri.EscapeDataString(_maDaQuet)}");
+    }
+
+    /// <summary>
+    /// Đặt lại dữ liệu kết quả và hiển thị thông báo lỗi trên giao diện.
+    /// </summary>
+    /// <param name="noiDungLoi">Nội dung thông báo lỗi cần hiển thị.</param>
+    private void BaoLoi(string noiDungLoi)
+    {
+        _maDaQuet = string.Empty;
+        _lichTimThay = null;
+        _idLuotVao = null;
+        _classThongBao = LopThongBaoLoi;
+        _thongBao = noiDungLoi;
+    }
+
+    /// <summary>
+    /// Tắt camera và đặt lại toàn bộ trạng thái tra cứu QR về mặc định để quét mã mới.
+    /// </summary>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho thao tác đặt lại.</returns>
+    private async Task DatLai()
+    {
+        await TatCamera();
+
+        _maNhap = string.Empty;
+        _maDaQuet = string.Empty;
+        _lichTimThay = null;
+        _idLuotVao = null;
+        _maThe = string.Empty;
+        _hasNhanThe = false;
+        _thongBao = string.Empty;
+        _classThongBao = LopThongBaoLoi;
+    }
+
+    /// <summary>
+    /// Ghi lại nhật ký thao tác kiểm soát vào/ra cổng bằng mã QR.
+    /// </summary>
+    /// <param name="hanhDong">Tên thao tác nghiệp vụ.</param>
+    /// <param name="idKhach">Mã định danh lượt khách ra vào.</param>
+    /// <param name="chiTiet">Nội dung mô tả chi tiết thao tác.</param>
+    /// <param name="isLuotRa">Đánh dấu có phải là thao tác ra cổng hay không.</param>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho quá trình ghi nhật ký.</returns>
+    /// <exception cref="UnauthorizedAccessException">Ném ra khi người dùng hiện tại chưa được xác thực.</exception>
+    private async Task GhiNhatKyQrAsync(
+        string hanhDong,
+        int idKhach,
+        string chiTiet,
+        bool isLuotRa = false)
+    {
+        AuthenticationState trangThaiXacThuc = await XacThuc.GetAuthenticationStateAsync();
+        ClaimsPrincipal nguoiDung = trangThaiXacThuc.User;
+
+        if (nguoiDung.Identity?.IsAuthenticated != true)
+        {
+            throw new UnauthorizedAccessException();
+        }
+
+        await NhatKy.GhiAsync(
+            hanhDong,
+            idKhach,
+            chiTiet,
+            nguoiDung.Identity.Name ?? TaiKhoanKhongXacDinh,
+            isLuotRa);
+    }
+}

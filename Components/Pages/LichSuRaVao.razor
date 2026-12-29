@@ -1,0 +1,1058 @@
+﻿@page "/lich-su-ra-vao"
+@rendermode InteractiveServer
+@attribute [Authorize(Policy = "TraCuuLichSu")]
+
+@using Microsoft.AspNetCore.Authorization
+@using Radzen
+@using Radzen.Blazor
+@using QuanLyKhachSan.Models
+@using QuanLyKhachSan.Services
+
+@inject DichVuKhachRaVao DuLieuKhach
+@inject NavigationManager Navigation
+
+<PageTitle>Sổ lịch sử khách ra vào - Học viện ANND</PageTitle>
+
+<style>
+    /* Sổ lịch sử - hệ chữ và màu đồng nhất với Quản lý khách ra vào */
+    .ls-page {
+        --ls-green: #006747;
+        --ls-dark: #173d30;
+        --ls-border: #dce7df;
+        --ls-muted: #788b80;
+        width: 100%;
+        min-width: 0;
+        padding: 16px 20px 28px;
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        color: #344f42;
+    }
+
+        .ls-page *, .ls-page *::before, .ls-page *::after {
+            box-sizing: border-box;
+        }
+
+    .ls-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 12px;
+        font-size: 14px;
+        color: #788b80;
+    }
+
+        .ls-breadcrumb strong {
+            color: #07543d;
+            font-weight: 600;
+        }
+
+    .ls-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 19px 22px;
+        margin-bottom: 16px;
+        background: #fff;
+        border: 1px solid var(--ls-border);
+        border-radius: 10px;
+    }
+
+    .ls-heading {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+    }
+
+    .ls-heading-icon {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        flex: 0 0 46px;
+        background: #eaf4ed;
+        border-radius: 9px;
+        color: #07543d;
+    }
+
+        .ls-heading-icon .rz-icon {
+            font-size: 23px;
+        }
+
+    .ls-heading h1 {
+        margin: 0 0 4px;
+        color: #173d30;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    .ls-heading p {
+        margin: 0;
+        color: #788b80;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .ls-btn, .ls-detail {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 42px;
+        padding: 8px 14px;
+        border: 1px solid #d2e1d7;
+        border-radius: 7px;
+        background: #fff;
+        color: #07543d;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+        .ls-btn:hover, .ls-detail:hover {
+            background: #edf5ef;
+        }
+
+        .ls-btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .ls-btn:focus-visible, .ls-detail:focus-visible, .ls-input:focus-visible, .ls-select:focus-visible {
+            outline: 2px solid #006747;
+            outline-offset: 2px;
+        }
+
+    .ls-filter-panel {
+        padding: 19px 20px;
+        margin-bottom: 16px;
+        background: #fff;
+        border: 1px solid var(--ls-border);
+        border-radius: 10px;
+    }
+
+    .ls-filter-heading {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 16px;
+        color: #07543d;
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+    .ls-filter-grid {
+        display: grid;
+        grid-template-columns: minmax(210px, 2fr) minmax(135px, 1fr) minmax(135px, 1fr) minmax(155px, 1.1fr) minmax(135px, 1fr) auto;
+        align-items: end;
+        gap: 11px;
+    }
+
+    .ls-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+    }
+
+        .ls-field label {
+            color: #466052;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+    .ls-input, .ls-select {
+        width: 100%;
+        min-width: 0;
+        height: 44px;
+        padding: 0 12px;
+        border: 1px solid #d5e2d9;
+        border-radius: 7px;
+        background: #fff;
+        color: #344f42;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 400;
+    }
+
+        .ls-input::placeholder {
+            color: #88998f;
+            opacity: 1;
+        }
+
+        .ls-input:focus, .ls-select:focus {
+            border-color: #16835a;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(22,131,90,.09);
+        }
+
+    .ls-reset {
+        height: 44px;
+    }
+
+    .ls-panel {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid var(--ls-border);
+        border-radius: 10px;
+    }
+
+    .ls-panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 20px 22px;
+    }
+
+        .ls-panel-heading h2 {
+            margin: 0 0 5px;
+            color: #07543d;
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .ls-panel-heading p {
+            margin: 0;
+            color: #788b80;
+            font-size: 14px;
+        }
+
+    .ls-results {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .ls-result-count {
+        padding: 8px 12px;
+        border: 1px solid #d5e6da;
+        border-radius: 6px;
+        background: #edf5ef;
+        color: #006747;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .ls-person-count {
+        color: #788b80;
+        font-size: 14px;
+    }
+
+        .ls-person-count strong {
+            color: #294739;
+            font-weight: 600;
+        }
+
+    .ls-table {
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+        border-collapse: collapse;
+    }
+
+        .ls-table th {
+            padding: 13px 12px;
+            border-top: 1px solid #e0e9e2;
+            border-bottom: 1px solid #dce7df;
+            background: #edf1ee;
+            color: #202b26;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.4;
+            text-align: left;
+        }
+
+        .ls-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #e9efeb;
+            color: #344f42;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.5;
+            vertical-align: middle;
+            overflow-wrap: anywhere;
+        }
+
+        .ls-table tbody tr:hover {
+            background: #f8faf9;
+        }
+
+        .ls-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    .ls-code {
+        color: #006747;
+        font-size: 14px;
+        font-weight: 
+        0;
+        white-space: nowrap;
+    }
+
+    .ls-name {
+        margin-bottom: 5px;
+        color: #294739;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .ls-unit {
+        color: #294739;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .ls-sub {
+        margin-top: 4px;
+        color: #788b80;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .ls-category {
+        display: inline-block;
+        padding: 4px 8px;
+        border: 1px solid #dce6df;
+        border-radius: 5px;
+        background: #f4f7f5;
+        color: #43604c;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .ls-time {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+        .ls-time strong {
+            color: #294739;
+            font-weight: 600;
+        }
+
+    .ls-status {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 5px;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+        .ls-status.out {
+            color: #256744;
+            background: #e8f4ec;
+        }
+
+        .ls-status.inside {
+            color: #8c641f;
+            background: #faf2df;
+        }
+
+    .ls-detail {
+        min-height: 40px;
+        padding: 8px 11px;
+        font-size: 14px;
+    }
+
+        .ls-detail .rz-icon {
+            font-size: 18px;
+        }
+
+    .ls-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 15px 20px;
+        border-top: 1px solid #e4ebe6;
+        color: #788b80;
+        font-size: 14px;
+    }
+
+        .ls-pagination strong {
+            color: #07543d;
+            font-weight: 600;
+        }
+
+    .ls-pagination-actions {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .ls-empty {
+        padding: 42px 16px;
+        text-align: center;
+        color: #788b80;
+    }
+
+        .ls-empty .rz-icon {
+            display: block;
+            margin: 0 auto 10px;
+            font-size: 36px;
+            color: #8ba997;
+        }
+
+        .ls-empty strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #294739;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+    @@media (max-width: 1350px) {
+        .ls-filter-grid {
+            grid-template-columns: minmax(200px, 2fr) repeat(2, minmax(125px, 1fr));
+        }
+
+            .ls-filter-grid .ls-reset {
+                width: 100%;
+            }
+    }
+
+    @@media (max-width: 1100px) {
+        .ls-page {
+            padding: 14px 12px 24px;
+        }
+
+        .ls-table thead {
+            display: none;
+        }
+
+        .ls-table, .ls-table tbody, .ls-table tr, .ls-table td {
+            display: block;
+            width: 100%;
+        }
+
+            .ls-table tbody {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0,1fr));
+                gap: 10px;
+                padding: 10px;
+                background: #f7faf8;
+            }
+
+            .ls-table tr {
+                padding: 11px;
+                background: #fff;
+                border: 1px solid #e0e9e2;
+                border-radius: 8px;
+            }
+
+            .ls-table td {
+                padding: 9px 0;
+                border-bottom: 1px solid #edf1ee;
+            }
+
+                .ls-table td:last-child {
+                    border-bottom: none;
+                }
+
+                .ls-table td::before {
+                    content: attr(data-label);
+                    display: block;
+                    margin-bottom: 4px;
+                    color: #788b80;
+                    font-size: 13px;
+                    font-weight: 600;
+                }
+
+            .ls-table tr.ls-empty-row {
+                grid-column: 1 / -1;
+            }
+    }
+
+    @@media (max-width: 700px) {
+        .ls-header {
+            padding: 15px;
+            flex-wrap: wrap;
+        }
+
+        .ls-heading h1 {
+            font-size: 20px;
+        }
+
+        .ls-filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ls-filter-panel {
+            padding: 14px;
+        }
+
+        .ls-table tbody {
+            grid-template-columns: 1fr;
+        }
+
+        .ls-panel-heading {
+            padding: 16px;
+            flex-wrap: wrap;
+        }
+
+        .ls-pagination {
+            padding: 12px;
+        }
+    }
+    /* Tăng độ rõ chữ cho sổ lịch sử, giữ nguyên màu sắc và chức năng */
+    .ls-page {
+        font-size: 16px;
+        line-height: 1.55;
+    }
+
+    .ls-breadcrumb {
+        font-size: 15px;
+    }
+
+    .ls-heading h1 {
+        font-size: 24px;
+    }
+
+    .ls-heading p, .ls-panel-heading p {
+        font-size: 15px;
+    }
+
+    .ls-filter-heading {
+        font-size: 19px;
+    }
+
+    .ls-field label {
+        font-size: 15px;
+    }
+
+    .ls-input, .ls-select {
+        font-size: 16px;
+    }
+
+    .ls-panel-heading h2 {
+        font-size: 22px;
+    }
+
+    .ls-result-count, .ls-person-count {
+        font-size: 15px;
+    }
+
+    .ls-table th {
+        font-size: 14.5px;
+        padding: 15px 12px;
+    }
+
+    .ls-table td {
+        font-size: 15px;
+        padding: 17px 12px;
+        line-height: 1.55;
+    }
+
+    .ls-code, .ls-name, .ls-unit, .ls-time {
+        font-size: 15.5px;
+    }
+
+    .ls-sub {
+        font-size: 14px;
+        color: #60776a;
+        line-height: 1.5;
+    }
+
+    .ls-category, .ls-status {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .ls-btn, .ls-detail {
+        font-size: 15px;
+    }
+
+    .ls-pagination {
+        font-size: 15px;
+    }
+    media (max-width: 1100px) {
+        .ls-table td::before
+
+    {
+        font-size: 14px;
+    }
+
+    }</style>
+
+<div class="ls-page">
+
+    <!-- ĐƯỜNG DẪN -->
+    <div class="ls-breadcrumb">
+        <RadzenIcon Icon="home" />
+        <span>Thống kê</span>
+        <span>›</span>
+        <strong>Sổ lịch sử ra vào</strong>
+    </div>
+
+    <!-- TIÊU ĐỀ -->
+    <header class="ls-header">
+        <div class="ls-heading">
+            <div class="ls-heading-icon">
+                <RadzenIcon Icon="history" />
+            </div>
+
+            <div>
+                <h1>Sổ lịch sử khách ra vào</h1>
+                <p>
+                    Tra cứu thông tin khách, thời gian ra vào
+                    và hồ sơ lưu trữ tại Học viện
+                </p>
+            </div>
+        </div>
+
+        <button type="button"
+                class="ls-btn"
+                @onclick="VeTongQuan">
+            <RadzenIcon Icon="arrow_back" />
+            Về tổng quan
+        </button>
+    </header>
+
+    <!-- BỘ LỌC -->
+    <section class="ls-filter-panel">
+        <div class="ls-filter-heading">
+            <RadzenIcon Icon="manage_search" />
+            Bộ lọc tra cứu
+        </div>
+
+        <div class="ls-filter-grid">
+
+            <div class="ls-field">
+                <label for="ls-search">Từ khóa tra cứu</label>
+                <input id="ls-search"
+                       class="ls-input"
+                       type="search"
+                       placeholder="Họ tên, CCCD, mã thẻ, biển số..."
+                       value="@_tuKhoa"
+                       @oninput="KhiTimKiem" />
+            </div>
+
+            <div class="ls-field">
+                <label for="ls-from">Từ ngày</label>
+                <input id="ls-from"
+                       class="ls-input"
+                       type="date"
+                       @bind="_tuNgay"
+                       @bind:after="DatLaiTrang" />
+            </div>
+
+            <div class="ls-field">
+                <label for="ls-to">Đến ngày</label>
+                <input id="ls-to"
+                       class="ls-input"
+                       type="date"
+                       @bind="_denNgay"
+                       @bind:after="DatLaiTrang" />
+            </div>
+
+            <div class="ls-field">
+                <label for="ls-category">Phân loại khách</label>
+                <select id="ls-category"
+                        class="ls-select"
+                        @bind="_locPhanLoai"
+                        @bind:after="DatLaiTrang">
+
+                    <option value="">Tất cả phân loại</option>
+
+                    @foreach (var phanLoai in DanhSachPhanLoai)
+                    {
+                        <option value="@phanLoai">@phanLoai</option>
+                    }
+                </select>
+            </div>
+
+            <div class="ls-field">
+                <label for="ls-status">Trạng thái</label>
+                <select id="ls-status"
+                        class="ls-select"
+                        @bind="_locTrangThai"
+                        @bind:after="DatLaiTrang">
+
+                    <option value="">Mọi trạng thái</option>
+                    <option value="@TrangThaiDaRa">Đã ra về</option>
+                    <option value="@TrangThaiDangO">Đang ở trong</option>
+                </select>
+            </div>
+
+            <button type="button"
+                    class="ls-btn ls-reset"
+                    @onclick="DatLaiBoLoc">
+                <RadzenIcon Icon="restart_alt" />
+                Đặt lại
+            </button>
+
+        </div>
+    </section>
+
+    <!-- KẾT QUẢ TRA CỨU -->
+    <section class="ls-panel">
+
+        <div class="ls-panel-heading">
+            <div>
+                <h2>Danh sách lịch sử ra vào</h2>
+                <p>
+                    Thông tin các lượt khách được ghi nhận trong hệ thống
+                </p>
+            </div>
+
+            <div class="ls-results">
+                <span class="ls-person-count">
+                    Tổng số người:
+                    <strong>@TongSoNguoi người</strong>
+                </span>
+
+                <span class="ls-result-count">
+                    @TongBanGhi lượt khách
+                </span>
+            </div>
+        </div>
+
+        <table class="ls-table">
+
+            <colgroup>
+                <col style="width:12%" />
+                <col style="width:15%" />
+                <col style="width:15%" />
+                <col style="width:18%" />
+                <col style="width:14%" />
+                <col style="width:17%" />
+                <col style="width:9%" />
+            </colgroup>
+
+            <thead>
+                <tr>
+                    <th>Mã lượt / Thẻ</th>
+                    <th>Thông tin khách</th>
+                    <th>Đơn vị cử đến</th>
+                    <th>Đơn vị tiếp đón</th>
+                    <th>Phương tiện / Tài sản</th>
+                    <th>Thời gian ra vào</th>
+                    <th style="text-align:center">Hồ sơ</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (!DanhSachTheoTrang.Any())
+                {
+                    <tr class="ls-empty-row">
+                        <td colspan="7">
+                            <div class="ls-empty">
+                                <RadzenIcon Icon="search_off" />
+                                <strong>Không tìm thấy hồ sơ</strong>
+                                Không có bản ghi phù hợp với bộ lọc đã chọn.
+                            </div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in DanhSachTheoTrang)
+                    {
+                        <tr>
+                            <td data-label="Mã lượt / Thẻ">
+                                <div class="ls-code">
+                                    @item.MaLuotHienThi
+                                </div>
+                                <div class="ls-sub">
+                                    Thẻ: @DinhDangGiaTri(item.MaTheKhach, ChuaCapThe)
+                                </div>
+                            </td>
+
+                            <td data-label="Thông tin khách">
+                                <div class="ls-name">
+                                    @item.HoTen
+                                </div>
+                                <div class="ls-sub">
+                                    CCCD: @DinhDangGiaTri(item.SoCCCD)
+                                </div>
+                            </td>
+
+                            <td data-label="Đơn vị cử đến">
+                                <span class="ls-category">
+                                    @DinhDangGiaTri(item.PhanLoaiKhach)
+                                </span>
+                                <div class="ls-sub">
+                                    @DinhDangGiaTri(item.DonViKhach)
+                                </div>
+                            </td>
+
+                            <td data-label="Đơn vị tiếp đón">
+                                <div class="ls-unit">
+                                    @DinhDangGiaTri(item.DonViTiepDon)
+                                </div>
+                                <div class="ls-sub">
+                                    CB: @DinhDangGiaTri(item.NguoiTiepDon)
+                                </div>
+                            </td>
+
+                            <td data-label="Phương tiện / Tài sản">
+                                <div>
+                                    @DinhDangGiaTri(item.BienSoXe, DiBo)
+                                </div>
+                                <div class="ls-sub">
+                                    @DinhDangGiaTri(item.TaiSanMangTheo, KhongCoTaiSan)
+                                </div>
+                            </td>
+
+                            <td data-label="Thời gian ra vào">
+                                <div class="ls-time">
+                                    Vào:
+                                    <strong>
+                                        @(item.GioVao?.ToString(DinhDangGioNgay) ?? ChuaGhiNhan)
+                                    </strong>
+                                </div>
+
+                                <div class="ls-sub">
+                                    @if (item.GioRa.HasValue)
+                                    {
+                                        <span class="ls-status out">
+                                            Ra: @item.GioRa.Value.ToString(DinhDangGioNgay)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="ls-status inside">
+                                            Đang ở trong
+                                        </span>
+                                    }
+                                </div>
+                            </td>
+
+                            <td data-label="Hồ sơ"
+                                style="text-align:center">
+                                <button type="button"
+                                        class="ls-detail"
+                                        title="Xem chi tiết hồ sơ"
+                                        @onclick="() => XemChiTiet(item)">
+                                    <RadzenIcon Icon="visibility" />
+                                    Chi tiết
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+
+        <!-- PHÂN TRANG -->
+        <div class="ls-pagination">
+            <span>
+                Hiển thị
+                <strong>@DanhSachTheoTrang.Count</strong>
+                / <strong>@TongBanGhi</strong>
+                bản ghi
+            </span>
+
+            <div class="ls-pagination-actions">
+                <button type="button"
+                        class="ls-btn"
+                        disabled="@(_trangHienTai <= TrangDau)"
+                        @onclick="TrangTruoc">
+                    ‹ Trước
+                </button>
+
+                <span>
+                    Trang <strong>@_trangHienTai</strong>
+                    / @TongSoTrang
+                </span>
+
+                <button type="button"
+                        class="ls-btn"
+                        disabled="@(_trangHienTai >= TongSoTrang)"
+                        @onclick="TrangSau">
+                    Sau ›
+                </button>
+            </div>
+        </div>
+
+    </section>
+</div>
+
+@code {
+    private const string TrangThaiDaRa = "DA_RA";
+    private const string TrangThaiDangO = "DANG_O";
+
+    private const string ChuaCapNhat = "Chưa cập nhật";
+    private const string ChuaCapThe = "Chưa cấp";
+    private const string ChuaGhiNhan = "Chưa ghi nhận";
+    private const string DiBo = "Đi bộ";
+    private const string KhongCoTaiSan = "Không";
+
+    private const string DinhDangGioNgay = "HH:mm dd/MM/yyyy";
+    private const string DuongDanTongQuan = "/tong-quan";
+
+    private const int KichThuocTrang = 12;
+    private const int TrangDau = 1;
+    private const int SoNgayLocMacDinh = 7;
+
+    // Mỗi lượt gồm chính khách đăng ký cộng với số người đi cùng
+    private const int SoKhachChinh = 1;
+
+    private string _tuKhoa = string.Empty;
+    private string _locPhanLoai = string.Empty;
+    private string _locTrangThai = string.Empty;
+
+    private DateTime? _tuNgay = DateTime.Today.AddDays(-SoNgayLocMacDinh);
+    private DateTime? _denNgay = DateTime.Today;
+
+    private int _trangHienTai = TrangDau;
+
+    private IEnumerable<string> DanhSachPhanLoai =>
+        DuLieuKhach.DanhSachKhach
+            .Where(x => !string.IsNullOrWhiteSpace(x.PhanLoaiKhach))
+            .Select(x => x.PhanLoaiKhach!)
+            .Distinct()
+            .OrderBy(x => x);
+
+    private List<KhachRaVao> DanhSachDaLoc =>
+        DuLieuKhach.DanhSachKhach
+            .Where(x => IsKhopTuKhoa(x) &&
+                        IsTrongKhoangNgay(x) &&
+                        IsKhopPhanLoai(x) &&
+                        IsKhopTrangThai(x))
+            .OrderByDescending(x => x.GioVao)
+            .ToList();
+
+    private int TongBanGhi => DanhSachDaLoc.Count;
+
+    private int TongSoNguoi => DanhSachDaLoc.Sum(x => SoKhachChinh + (x.SoNguoiDiCung ?? 0));
+
+    private int TongSoTrang =>
+        Math.Max(TrangDau, (int)Math.Ceiling(TongBanGhi / (double)KichThuocTrang));
+
+    private List<KhachRaVao> DanhSachTheoTrang =>
+        DanhSachDaLoc
+            .Skip((_trangHienTai - TrangDau) * KichThuocTrang)
+            .Take(KichThuocTrang)
+            .ToList();
+
+    /// <summary>
+    /// Kiểm tra khách có khớp từ khóa tra cứu ở một trong các trường thông tin hay không.
+    /// </summary>
+    /// <param name="khach">Lượt khách cần kiểm tra.</param>
+    /// <returns>True nếu từ khóa rỗng hoặc khớp ít nhất một trường.</returns>
+    private bool IsKhopTuKhoa(KhachRaVao khach)
+    {
+        if (string.IsNullOrWhiteSpace(_tuKhoa))
+        {
+            return true;
+        }
+
+        return IsChuaTuKhoa(khach.HoTen) ||
+               IsChuaTuKhoa(khach.SoCCCD) ||
+               IsChuaTuKhoa(khach.MaTheKhach) ||
+               IsChuaTuKhoa(khach.MaLuotHienThi) ||
+               IsChuaTuKhoa(khach.DonViKhach) ||
+               IsChuaTuKhoa(khach.DonViTiepDon) ||
+               IsChuaTuKhoa(khach.NguoiTiepDon) ||
+               IsChuaTuKhoa(khach.BienSoXe);
+    }
+
+    private bool IsChuaTuKhoa(string? giaTri)
+    {
+        return giaTri?.Contains(_tuKhoa, StringComparison.OrdinalIgnoreCase) ?? false;
+    }
+
+    /// <summary>
+    /// Kiểm tra giờ vào của khách có nằm trong khoảng ngày đang lọc hay không.
+    /// </summary>
+    /// <param name="khach">Lượt khách cần kiểm tra.</param>
+    /// <returns>True nếu thỏa cả mốc từ ngày và đến ngày (mốc trống thì bỏ qua).</returns>
+    private bool IsTrongKhoangNgay(KhachRaVao khach)
+    {
+        bool isDuTuNgay = !_tuNgay.HasValue ||
+                          (khach.GioVao.HasValue && khach.GioVao.Value.Date >= _tuNgay.Value.Date);
+        bool isDuDenNgay = !_denNgay.HasValue ||
+                           (khach.GioVao.HasValue && khach.GioVao.Value.Date <= _denNgay.Value.Date);
+
+        return isDuTuNgay && isDuDenNgay;
+    }
+
+    private bool IsKhopPhanLoai(KhachRaVao khach)
+    {
+        return string.IsNullOrWhiteSpace(_locPhanLoai) ||
+               khach.PhanLoaiKhach == _locPhanLoai;
+    }
+
+    private bool IsKhopTrangThai(KhachRaVao khach)
+    {
+        return string.IsNullOrWhiteSpace(_locTrangThai) ||
+               (_locTrangThai == TrangThaiDaRa && khach.GioRa.HasValue) ||
+               (_locTrangThai == TrangThaiDangO && !khach.GioRa.HasValue);
+    }
+
+    private void KhiTimKiem(ChangeEventArgs suKien)
+    {
+        _tuKhoa = suKien.Value?.ToString() ?? string.Empty;
+        DatLaiTrang();
+    }
+
+    private void DatLaiTrang()
+    {
+        _trangHienTai = TrangDau;
+    }
+
+    private void DatLaiBoLoc()
+    {
+        _tuKhoa = string.Empty;
+        _tuNgay = DateTime.Today.AddDays(-SoNgayLocMacDinh);
+        _denNgay = DateTime.Today;
+        _locPhanLoai = string.Empty;
+        _locTrangThai = string.Empty;
+        DatLaiTrang();
+    }
+
+    private void TrangTruoc()
+    {
+        if (_trangHienTai > TrangDau)
+        {
+            _trangHienTai--;
+        }
+    }
+
+    private void TrangSau()
+    {
+        if (_trangHienTai < TongSoTrang)
+        {
+            _trangHienTai++;
+        }
+    }
+
+    private void VeTongQuan()
+    {
+        Navigation.NavigateTo(DuongDanTongQuan);
+    }
+
+    private void XemChiTiet(KhachRaVao khach)
+    {
+        Navigation.NavigateTo($"/chi-tiet-khach/{khach.IdKhachRaVao}?nguon=lichsu");
+    }
+
+    /// <summary>
+    /// Trả về giá trị hiển thị, dùng giá trị mặc định khi rỗng.
+    /// </summary>
+    /// <param name="giaTri">Giá trị cần hiển thị.</param>
+    /// <param name="macDinh">Văn bản thay thế khi giá trị rỗng.</param>
+    /// <returns>Giá trị gốc hoặc giá trị mặc định.</returns>
+    private static string DinhDangGiaTri(string? giaTri, string macDinh = ChuaCapNhat)
+    {
+        if (string.IsNullOrWhiteSpace(giaTri))
+        {
+            return macDinh;
+        }
+
+        return giaTri;
+    }
+}

@@ -1,0 +1,340 @@
+@page "/login"
+@rendermode InteractiveServer
+@using QuanLyKhachSan.Components.Layout
+@layout LoginLayout
+
+<PageTitle>Đăng nhập - Học viện An ninh nhân dân</PageTitle>
+
+<div class="academy-login-page">
+    <section class="academy-login-card" aria-label="Đăng nhập hệ thống">
+        <header class="academy-login-header">
+            <img src="/images/logo-hoc-vien.png" alt="Logo Học viện An ninh nhân dân" class="academy-login-logo" />
+            <div class="academy-login-title"><h1>ĐĂNG NHẬP HỆ THỐNG</h1></div>
+        </header>
+
+        <form method="post" action="/auth/login">
+            <AntiforgeryToken />
+
+            <div class="academy-login-field">
+                <label for="ten-tai-khoan"><RadzenIcon Icon="person" /> Tên tài khoản</label>
+                <div class="academy-login-input">
+                    <RadzenIcon Icon="person" />
+                    <input id="ten-tai-khoan" name="TenTaiKhoan" type="text"
+                           @bind="TenTaiKhoan" placeholder="Nhập tên tài khoản..."
+                           autocomplete="username" maxlength="100" required />
+                </div>
+            </div>
+
+            <div class="academy-login-field">
+                <label for="mat-khau"><RadzenIcon Icon="lock" /> Mật khẩu</label>
+                <div class="academy-login-input">
+                    <RadzenIcon Icon="lock" />
+                    <input id="mat-khau" name="MatKhau"
+                           type="@(HienMatKhau ? "text" : "password")"
+                           @bind="MatKhau" placeholder="Nhập mật khẩu..."
+                           autocomplete="current-password" maxlength="256" required />
+                    <button type="button" class="academy-login-eye" @onclick="DoiHienThiMatKhau"
+                            aria-label="@(HienMatKhau ? "Ẩn mật khẩu" : "Hiện mật khẩu")">
+                        <RadzenIcon Icon="@(HienMatKhau ? "visibility_off" : "visibility")" />
+                    </button>
+                </div>
+            </div>
+
+            <div class="academy-login-options">
+                <span></span>
+                <button type="button" class="academy-login-help" @onclick="HienHuongDan">Quên mật khẩu?</button>
+            </div>
+
+            @if (Loi == "1")
+            {
+                <div class="academy-login-error" role="alert">Tên tài khoản hoặc mật khẩu không đúng.</div>
+            }
+            else if (!string.IsNullOrWhiteSpace(ThongBao))
+            {
+                <div class="academy-login-error" role="alert">@ThongBao</div>
+            }
+
+            <button type="submit" class="academy-login-submit"><RadzenIcon Icon="login" /> ĐĂNG NHẬP</button>
+        </form>
+    </section>
+</div>
+
+@code {
+    private string TenTaiKhoan = string.Empty;
+    private string MatKhau = string.Empty;
+    private string ThongBao = string.Empty;
+    private bool HienMatKhau;
+
+    private void DoiHienThiMatKhau() => HienMatKhau = !HienMatKhau;
+    private void HienHuongDan() => ThongBao = "Vui lòng liên hệ quản trị viên để được hỗ trợ tài khoản.";
+
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "loi")]
+    public string? Loi { get; set; }
+}
+
+<style>
+    /* CSS riêng cho /login. Không đụng tới MainLayout hoặc app.css. */
+    .academy-login-page, .academy-login-page * {
+        box-sizing: border-box;
+    }
+
+    .academy-login-page {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        overflow-y: auto;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 24px 0;
+        min-height: 100vh;
+        font-family: "Segoe UI", Arial, sans-serif;
+        background-color: #004d35;
+        background-image: url('/images/background3.png');
+        background-position: center center;
+        background-size: cover;
+        /* Ảnh giữ đúng tỷ lệ, không bị kéo giãn */
+        background-repeat: no-repeat;
+        color: #005038;
+    }
+
+    .academy-login-card {
+        position: relative;
+        z-index: 1;
+        flex: none;
+        width: 36%;
+        max-width: 610px;
+        min-width: 0;
+        margin-left: 32.4%;
+        padding: 36px 38px 44px;
+        border-radius: 30px;
+        background: #fff;
+        box-shadow: 0 18px 48px rgba(0, 36, 24, .18);
+    }
+
+    .academy-login-header {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+
+    .academy-login-logo {
+        display: block;
+        width: 116px;
+        height: 116px;
+        margin: 0 auto 18px;
+        object-fit: contain;
+    }
+
+    .academy-login-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .academy-login-title::before, .academy-login-title::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: #6fa88c;
+        }
+
+        .academy-login-title h1 {
+            margin: 0;
+            font-size: clamp(19px, 1.6vw, 27px);
+            font-weight: 800;
+            line-height: 1.35;
+            white-space: nowrap;
+            color: #00543a;
+        }
+
+    .academy-login-field {
+        margin-bottom: 24px;
+    }
+
+        .academy-login-field label {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 10px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+            .academy-login-field label .rzi {
+                font-size: 23px;
+            }
+
+    .academy-login-input {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 62px;
+        padding: 0 16px;
+        border: 1px solid #d2dbe3;
+        border-radius: 11px;
+        background: #f6f8fa;
+    }
+
+        .academy-login-input:focus-within {
+            border-color: #00734b;
+            box-shadow: 0 0 0 3px rgba(0, 115, 75, .12);
+        }
+
+        .academy-login-input > .rzi {
+            flex-shrink: 0;
+            font-size: 24px;
+            color: #006241;
+        }
+
+        .academy-login-input input {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            height: 58px;
+            padding: 0;
+            border: none;
+            outline: none;
+            background: transparent;
+            font: 17px "Segoe UI", Arial, sans-serif;
+            color: #103b31;
+        }
+
+            .academy-login-input input::placeholder {
+                color: #737c86;
+            }
+
+    .academy-login-eye {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        padding: 7px;
+        border: none;
+        background: transparent;
+        color: #60717b;
+        cursor: pointer;
+    }
+
+    .academy-login-options {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 6px 0 28px;
+    }
+
+    .academy-login-help {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #00623d;
+        font: 16px "Segoe UI", Arial, sans-serif;
+        cursor: pointer;
+    }
+
+        .academy-login-help:hover {
+            text-decoration: underline;
+        }
+
+    .academy-login-error {
+        margin-bottom: 15px;
+        padding: 12px 14px;
+        border-radius: 8px;
+        background: #fff1ef;
+        color: #a52720;
+        font-size: 15px;
+    }
+
+    .academy-login-submit {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 62px;
+        padding: 12px;
+        border: 0;
+        border-radius: 10px;
+        background: #00613f;
+        color: #fff;
+        font: 800 19px "Segoe UI", Arial, sans-serif;
+        cursor: pointer;
+    }
+
+        .academy-login-submit:hover {
+            background: #007a4e;
+        }
+
+        .academy-login-submit .rzi {
+            font-size: 25px;
+        }
+
+    @@media (max-width: 1150px) {
+        .academy-login-card {
+            width: 43%;
+            margin-left: 31%;
+            padding: 28px;
+        }
+
+        .academy-login-title h1 {
+            font-size: 20px;
+        }
+    }
+
+    @@media (max-width: 760px) {
+        .academy-login-page {
+            justify-content: center;
+            padding: 24px 16px;
+            background-size: cover;
+            background-position: 56% center;
+        }
+
+        .academy-login-card {
+            width: 100%;
+            max-width: 480px;
+            margin-left: 0;
+            padding: 25px 22px 32px;
+            border-radius: 20px;
+        }
+
+        .academy-login-logo {
+            width: 92px;
+            height: 92px;
+        }
+
+        .academy-login-title h1 {
+            font-size: clamp(17px, 4vw, 22px);
+        }
+
+        .academy-login-field label {
+            font-size: 16px;
+        }
+
+        .academy-login-input input {
+            font-size: 16px;
+        }
+    }
+
+    @@media (max-height: 820px) and (min-width: 761px) {
+        .academy-login-page {
+            align-items: flex-start;
+        }
+
+        .academy-login-card {
+            margin-top: 12px;
+            margin-bottom: 12px;
+        }
+
+        .academy-login-logo {
+            width: 90px;
+            height: 90px;
+        }
+
+        .academy-login-header {
+            margin-bottom: 16px;
+        }
+
+        .academy-login-field {
+            margin-bottom: 13px;
+        }
+    }
+</style>

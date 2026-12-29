@@ -1,0 +1,56 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@using Radzen.Blazor
+
+<RadzenPanelMenu Multiple="false" class="academy-side-menu">
+
+    <RadzenPanelMenuItem Text="Tổng quan"
+                         Icon="home"
+                         Path="/tong-quan" />
+
+    <AuthorizeView Policy="XemLichHen">
+        <RadzenPanelMenuItem Text="Đặt lịch hẹn"
+                             Icon="event_available"
+                             Path="/dat-lich-hen" />
+    </AuthorizeView>
+
+    <AuthorizeView Policy="QuetQR">
+        <RadzenPanelMenuItem Text="Quét QR tại cổng"
+                             Icon="qr_code_scanner"
+                             Path="/quet-qr" />
+    </AuthorizeView>
+
+    <RadzenPanelMenuItem Text="Quản lý khách"
+                         Icon="groups">
+
+        <AuthorizeView Policy="QuanLyKhach">
+            <RadzenPanelMenuItem Text="Đăng ký và quản lý"
+                                 Icon="person_add"
+                                 Path="/quan-ly-khach-ra-vao" />
+        </AuthorizeView>
+
+    </RadzenPanelMenuItem>
+
+    <RadzenPanelMenuItem Text="Thống kê"
+                         Icon="bar_chart">
+
+        <AuthorizeView Policy="XemBaoCaoCaTruc">
+            <RadzenPanelMenuItem Text="Báo cáo ca trực"
+                                 Icon="assignment"
+                                 Path="/bao-cao-ca-truc" />
+        </AuthorizeView>
+
+        <AuthorizeView Policy="TraCuuLichSu">
+            <RadzenPanelMenuItem Text="Sổ lịch sử ra vào"
+                                 Icon="history"
+                                 Path="/lich-su-ra-vao" />
+        </AuthorizeView>
+
+    </RadzenPanelMenuItem>
+
+    <AuthorizeView Policy="XemNhatKyToanHeThong">
+        <RadzenPanelMenuItem Text="Nhật ký quản trị"
+                             Icon="admin_panel_settings"
+                             Path="/quan-tri/nhat-ky" />
+    </AuthorizeView>
+
+</RadzenPanelMenu>

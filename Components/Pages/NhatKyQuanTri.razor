@@ -1,0 +1,926 @@
+﻿@page "/quan-tri/nhat-ky"
+@rendermode InteractiveServer
+@using System
+@using System.Collections.Generic
+@using System.Linq
+@using System.Threading.Tasks
+@using Microsoft.AspNetCore.Authorization
+@using QuanLyKhachSan.Models
+@using QuanLyKhachSan.Services
+@attribute [Authorize(Policy = "XemNhatKyToanHeThong")]
+@inject DichVuNhatKy NhatKy
+@inject NavigationManager Navigation
+
+<PageTitle>Nhật ký hoạt động hệ thống - Học viện ANND</PageTitle>
+
+<div class="audit-page">
+    <!-- Đường dẫn điều hướng (Breadcrumb) -->
+    <div class="audit-breadcrumb"><RadzenIcon Icon="home" /> <span>Tổng quan</span><span class="audit-chevron">›</span><strong>Nhật ký hoạt động</strong></div>
+
+    <!-- Tiêu đề trang và các nút tác vụ (Làm mới, Về tổng quan) -->
+    <header class="audit-header">
+        <div class="audit-heading">
+            <div class="audit-heading-icon"><RadzenIcon Icon="fact_check" /></div>
+            <div>
+                <h1>Nhật ký hoạt động hệ thống</h1>
+                <p>Tra cứu và kiểm soát các thao tác nghiệp vụ của cán bộ trong hệ thống.</p>
+            </div>
+        </div>
+        <div class="audit-header-actions">
+            <RadzenButton Text="Về tổng quan"
+                          Icon="arrow_back"
+                          ButtonStyle="ButtonStyle.Light"
+                          Size="ButtonSize.Small"
+                          class="app-action-button"
+                          Click="@DieuHuongVeTongQuan" />
+            <RadzenButton Text="Làm mới" Icon="refresh" Size="ButtonSize.Small"
+                          ButtonStyle="ButtonStyle.Primary" Click="@NapLaiAsync" class="audit-refresh" />
+        </div>
+    </header>
+
+    <!-- Khu vực bộ lọc tìm kiếm và thống kê số lượng bản ghi -->
+    <section class="audit-card" aria-label="Tra cứu nhật ký">
+        <div class="audit-card-heading">
+            <div>
+                <h2>Tra cứu nhật ký</h2>
+                <p>Tìm kiếm theo thao tác, tài khoản, nội dung hoặc khoảng thời gian.</p>
+            </div>
+            <div class="audit-count"><RadzenIcon Icon="receipt_long" /><span><strong>@DanhSachDaLoc.Count()</strong> bản ghi</span></div>
+        </div>
+        <div class="audit-filters">
+            <!-- Ô tìm kiếm từ khóa chung -->
+            <label class="audit-search">
+                <RadzenIcon Icon="search" />
+                <input type="search" placeholder="Tìm thao tác, tài khoản, mã lượt..." aria-label="Tìm kiếm nhật ký"
+                       @bind="_tuKhoa" @bind:event="oninput" />
+            </label>
+            <!-- Bộ lọc theo khoảng thời gian: Từ ngày / Đến ngày -->
+            <label class="audit-date"><span>Từ ngày</span><input type="date" @bind="_tuNgay" aria-label="Từ ngày" /></label>
+            <label class="audit-date"><span>Đến ngày</span><input type="date" @bind="_denNgay" aria-label="Đến ngày" /></label>
+            <!-- Nút đặt lại bộ lọc -->
+            <button type="button" class="audit-clear" @onclick="XoaBoLoc"><RadzenIcon Icon="restart_alt" /> Đặt lại</button>
+        </div>
+    </section>
+
+    <!-- Bảng dữ liệu RadzenDataGrid hiển thị danh sách nhật ký -->
+    <section class="audit-table-card" aria-label="Danh sách nhật ký hoạt động">
+        <div class="audit-table-top"><div><RadzenIcon Icon="list_alt" /><strong>Danh sách hoạt động</strong></div><span>Chọn tiêu đề cột để sắp xếp</span></div>
+        <div class="audit-table-scroll">
+            <RadzenDataGrid TItem="NhatKyHoatDong" Data="@DanhSachDaLoc" AllowPaging="true" PageSize="@SoBanGhiMoiTrang"
+                            AllowSorting="true" EmptyText="Không có bản ghi phù hợp với điều kiện tìm kiếm."
+                            class="audit-grid">
+                <Columns>
+                    <!-- Cột Thời gian -->
+                    <RadzenDataGridColumn TItem="NhatKyHoatDong" Property="ThoiGian" Title="Thời gian" Width="172px">
+                        <Template Context="hoatDong"><div class="audit-time"><strong>@hoatDong.ThoiGian.ToString(DinhDangGioPhut)</strong><span>@hoatDong.ThoiGian.ToString(DinhDangNgayThangNam)</span></div></Template>
+                    </RadzenDataGridColumn>
+                    <!-- Cột Thao tác nghiệp vụ (có màu sắc và biểu tượng trực quan) -->
+                    <RadzenDataGridColumn TItem="NhatKyHoatDong" Property="TieuDe" Title="Thao tác nghiệp vụ" Width="230px">
+                        <Template Context="hoatDong"><span class="audit-operation @LayLopThaoTac(hoatDong.TieuDe)"><RadzenIcon Icon="@LayBieuTuong(hoatDong.TieuDe)" /><span>@hoatDong.TieuDe</span></span></Template>
+                    </RadzenDataGridColumn>
+                    <!-- Cột Cán bộ thực hiện -->
+                    <RadzenDataGridColumn TItem="NhatKyHoatDong" Property="TaiKhoan" Title="Cán bộ thực hiện" Width="165px">
+                        <Template Context="hoatDong"><span class="audit-user">@hoatDong.TaiKhoan</span></Template>
+                    </RadzenDataGridColumn>
+                    <!-- Cột Mã lượt khách (định dạng chuẩn LK-XXXXXX) -->
+                    <RadzenDataGridColumn TItem="NhatKyHoatDong" Property="IdKhachRaVao" Title="Mã lượt khách" Width="145px">
+                        <Template Context="hoatDong">
+                            @if (hoatDong.IdKhachRaVao.HasValue)
+                            {
+                                <span class="audit-visit">@DinhDangMaLuotKhach(hoatDong.IdKhachRaVao.Value)</span>
+                            }
+                            else
+                            {
+                                <span class="audit-muted">—</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <!-- Cột Chi tiết nội dung -->
+                    <RadzenDataGridColumn TItem="NhatKyHoatDong" Property="MoTa" Title="Chi tiết nội dung" MinWidth="300px">
+                        <Template Context="hoatDong"><span class="audit-description">@hoatDong.MoTa</span></Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        </div>
+    </section>
+</div>
+
+<style>
+    /* ========================================================================== */
+    /* CẤU HÌNH GIAO DIỆN CHUNG & BIẾN MÀU SẮC ĐỒNG BỘ TRANG QUẢN TRỊ             */
+    /* ========================================================================== */
+    .audit-page {
+        --green: #006747;
+        --ink: #173e30;
+        --muted: #637a6c;
+        --line: #d8e4dc;
+        width: 100%;
+        min-width: 0;
+        padding: 18px 20px 30px;
+        font: 15px/1.5 "Segoe UI",Arial,sans-serif;
+        color: var(--ink);
+    }
+
+        .audit-page *, .audit-page *::before, .audit-page *::after {
+            box-sizing: border-box;
+        }
+
+    /* Thanh đường dẫn Breadcrumb */
+    .audit-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        color: #456456;
+        font-size: 14px;
+    }
+
+        .audit-breadcrumb .rzi {
+            font-size: 18px;
+            color: var(--green);
+        }
+
+        .audit-breadcrumb strong {
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+    .audit-chevron {
+        color: #81958a;
+    }
+
+    /* Khung chung cho các thẻ (Cards & Headers) */
+    .audit-header, .audit-card, .audit-table-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+    }
+
+    .audit-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 17px;
+        margin-bottom: 13px;
+        min-height: 68px;
+    }
+
+    .audit-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .audit-heading-icon {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+        border-radius: 7px;
+        background: #eaf3ed;
+        color: #006747;
+    }
+
+        .audit-heading-icon .rzi {
+            font-size: 21px;
+        }
+
+    .audit-heading h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: #153b2e;
+    }
+
+    .audit-heading p {
+        margin: 2px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    /* Nút bấm trên thanh Header */
+    .audit-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .audit-page .audit-header-actions .rz-button {
+        min-height: 40px;
+        padding: 7px 13px;
+        border-radius: 6px;
+        font: 600 14px "Segoe UI",Arial,sans-serif;
+        letter-spacing: 0;
+        text-transform: none;
+        box-shadow: none;
+    }
+
+    .audit-page .audit-header-actions .audit-refresh.rz-button {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff;
+    }
+
+    .audit-page .audit-header-actions .rz-button:not(.audit-refresh) {
+        background: #fff;
+        color: #07543d;
+        border: 1px solid #d1e1d6;
+    }
+
+    /* Thẻ bộ lọc tra cứu */
+    .audit-card {
+        padding: 17px 20px 18px;
+        margin-bottom: 13px;
+    }
+
+    .audit-card-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+
+        .audit-card-heading h2 {
+            margin: 0 0 3px;
+            font-size: 20px;
+            font-weight: 600;
+            color: #07543d;
+        }
+
+        .audit-card-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+    /* Huy hiệu hiển thị tổng số lượng bản ghi */
+    .audit-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 11px;
+        border: 1px solid #d1e2d6;
+        border-radius: 6px;
+        background: #eaf4ed;
+        color: #006747;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+        .audit-count strong {
+            font-weight: 650;
+        }
+
+        .audit-count .rzi {
+            font-size: 17px;
+        }
+
+    /* Bố cục các ô nhập liệu lọc (Tìm kiếm, Từ ngày, Đến ngày) */
+    .audit-filters {
+        display: grid;
+        grid-template-columns: minmax(240px,1fr) minmax(160px,195px) minmax(160px,195px) auto;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .audit-search, .audit-date {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        height: 43px;
+        padding: 0 12px;
+        border: 1px solid #cbded2;
+        border-radius: 6px;
+        background: #fff;
+    }
+
+    .audit-search {
+        gap: 10px;
+        color: #557062;
+    }
+
+        .audit-search .rzi {
+            font-size: 19px;
+        }
+
+        .audit-search input, .audit-date input {
+            width: 100%;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            font: 14px "Segoe UI",Arial,sans-serif;
+            color: #254538;
+        }
+
+            .audit-search input::placeholder {
+                color: #748b7e;
+                opacity: 1;
+            }
+
+    .audit-date {
+        gap: 7px;
+    }
+
+        .audit-date span {
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .audit-search:focus-within, .audit-date:focus-within {
+            border-color: #16835a;
+        }
+
+    /* Nút Đặt lại bộ lọc */
+    .audit-clear {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 43px;
+        padding: 0 14px;
+        border: 1px solid #cbded2;
+        border-radius: 6px;
+        background: #fff;
+        color: #07543d;
+        font: 500 14px "Segoe UI",Arial,sans-serif;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+        .audit-clear:hover {
+            background: #f1f7f3;
+        }
+
+        .audit-clear .rzi {
+            font-size: 19px;
+        }
+
+    /* Khung chứa bảng dữ liệu */
+    .audit-table-card {
+        overflow: hidden;
+    }
+
+    .audit-table-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 17px 20px;
+    }
+
+        .audit-table-top > div {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #07543d;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+            .audit-table-top > div strong {
+                font-weight: 600;
+            }
+
+        .audit-table-top .rzi {
+            font-size: 21px;
+        }
+
+        .audit-table-top > span {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+    .audit-table-scroll {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    /* Tinh chỉnh giao diện bảng RadzenDataGrid */
+    .audit-page .audit-grid.rz-datatable, .audit-page .audit-grid.rz-data-grid {
+        width: 100%;
+        border: 0;
+        border-radius: 0;
+        font-family: inherit;
+    }
+
+    .audit-page .audit-grid .rz-grid-table {
+        width: 100%;
+        min-width: 900px;
+        table-layout: auto;
+    }
+
+        .audit-page .audit-grid .rz-grid-table thead th {
+            padding: 15px 13px;
+            background: #edf2ee;
+            color: #213c30;
+            border-bottom: 1px solid var(--line);
+            font: 600 14px/1.45 "Segoe UI",Arial,sans-serif;
+        }
+
+        .audit-page .audit-grid .rz-grid-table tbody td {
+            padding: 17px 13px;
+            border-bottom: 1px solid #e5ece7;
+            color: #294639;
+            font: 400 14px/1.5 "Segoe UI",Arial,sans-serif;
+            vertical-align: middle;
+        }
+
+        .audit-page .audit-grid .rz-grid-table tbody tr:nth-child(even) {
+            background: #fafcfb;
+        }
+
+        .audit-page .audit-grid .rz-grid-table tbody tr:hover {
+            background: #f0f6f2;
+        }
+
+    /* Định dạng cột Thời gian */
+    .audit-time {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        white-space: nowrap;
+    }
+
+        .audit-time strong {
+            font-size: 14px;
+            font-weight: 600;
+            color: #193e30;
+        }
+
+        .audit-time span {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+    /* Định dạng huy hiệu thao tác nghiệp vụ */
+    .audit-operation {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #244535;
+    }
+
+        .audit-operation > .rzi {
+            display: grid;
+            place-items: center;
+            width: 29px;
+            height: 29px;
+            flex: 0 0 29px;
+            border-radius: 6px;
+            background: #e8f4eb;
+            color: #08714c;
+            font-size: 17px;
+        }
+
+    /* Phân loại màu sắc icon theo mức độ/loại thao tác */
+    .audit-operation-danger > .rzi {
+        background: #fff0f0;
+        color: #b42332;
+    }
+
+    .audit-operation-exit > .rzi {
+        background: #edf2f6;
+        color: #4c6274;
+    }
+
+    .audit-operation-edit > .rzi {
+        background: #fff4dc;
+        color: #936015;
+    }
+
+    .audit-operation-handover > .rzi {
+        background: #e9f4fb;
+        color: #175a83;
+    }
+
+    .audit-user {
+        font-size: 14px;
+        font-weight: 600;
+        color: #193e30;
+    }
+
+    .audit-visit {
+        font-size: 14px;
+        font-weight: 700;
+        color: #006747;
+        white-space: nowrap;
+    }
+
+    .audit-muted, .audit-description {
+        font-size: 13px;
+        color: #627a6b;
+    }
+
+    .audit-description {
+        overflow-wrap: anywhere;
+    }
+
+    /* Thanh phân trang Paginator */
+    .audit-page .audit-grid .rz-paginator {
+        padding: 11px 14px;
+        border-top: 1px solid var(--line);
+        background: #fff;
+        font-size: 13px;
+    }
+
+    .audit-page .audit-grid .rz-paginator-page.rz-state-active {
+        background: var(--green);
+        color: #fff;
+        border-radius: 5px;
+    }
+
+    /* Media queries tối ưu hóa hiển thị trên màn hình vừa và nhỏ */
+    @@media (max-width: 1100px) {
+        .audit-filters {
+            grid-template-columns: minmax(220px,1fr) 1fr 1fr;
+        }
+
+        .audit-clear {
+            grid-column: 3;
+        }
+    }
+
+    @@media (max-width: 720px) {
+        .audit-page {
+            padding: 13px 12px 24px;
+        }
+
+        .audit-header {
+            flex-wrap: wrap;
+        }
+
+        .audit-heading h1 {
+            font-size: 20px;
+        }
+
+        .audit-header-actions {
+            width: 100%;
+        }
+
+        .audit-card {
+            padding: 15px;
+        }
+
+        .audit-filters {
+            grid-template-columns: 1fr;
+        }
+
+        .audit-clear {
+            grid-column: auto;
+        }
+
+        .audit-table-top {
+            padding: 15px;
+        }
+
+            .audit-table-top > span {
+                display: none;
+            }
+    }
+
+    /* ========================================================================== */
+    /* GHI ĐÈ TĂNG CỠ CHỮ TOÀN BỘ TRANG NHẬT KÝ QUẢN TRỊ CHO DỄ ĐỌC                */
+    /* ========================================================================== */
+    .audit-page {
+        font-size: 16px !important;
+        color: #193d30;
+    }
+
+        .audit-page .audit-breadcrumb,
+        .audit-page .audit-breadcrumb span,
+        .audit-page .audit-breadcrumb strong {
+            font-size: 16px !important;
+        }
+
+        .audit-page .audit-heading h1 {
+            font-size: 26px !important;
+            font-weight: 650 !important;
+        }
+
+        .audit-page .audit-card-heading h2,
+        .audit-page .audit-table-top > div,
+        .audit-page .audit-table-top strong {
+            font-size: 22px !important;
+            font-weight: 650 !important;
+        }
+
+        .audit-page .audit-heading p,
+        .audit-page .audit-card-heading p,
+        .audit-page .audit-table-top > span {
+            font-size: 16px !important;
+            color: #526b5c !important;
+        }
+
+        .audit-page .audit-search input,
+        .audit-page .audit-date input,
+        .audit-page .audit-date span,
+        .audit-page .audit-clear {
+            font-size: 16px !important;
+        }
+
+        .audit-page .audit-header-actions .rz-button,
+        .audit-page .audit-header-actions .rz-button-text {
+            font-size: 16px !important;
+        }
+
+        .audit-page .audit-grid .rz-grid-table thead th,
+        .audit-page .audit-grid .rz-grid-table thead th .rz-column-title {
+            font-size: 16px !important;
+            font-weight: 700 !important;
+            color: #193d30 !important;
+        }
+
+        .audit-page .audit-grid .rz-grid-table tbody td {
+            font-size: 16px !important;
+            color: #233f32 !important;
+            padding: 20px 14px !important;
+        }
+
+        .audit-page .audit-time strong,
+        .audit-page .audit-operation,
+        .audit-page .audit-user,
+        .audit-page .audit-visit {
+            font-size: 16px !important;
+            font-weight: 600 !important;
+        }
+
+        .audit-page .audit-time span,
+        .audit-page .audit-description,
+        .audit-page .audit-muted {
+            font-size: 15px !important;
+            color: #526b5c !important;
+        }
+
+        .audit-page .audit-count,
+        .audit-page .audit-count span,
+        .audit-page .audit-count strong {
+            font-size: 16px !important;
+        }
+
+        .audit-page .audit-grid .rz-paginator {
+            font-size: 15px !important;
+        }
+
+    /* DONG BO CHU THEO BAO CAO CA TRUC - KHONG DOI CHUC NANG */
+    .audit-page {
+        font-family: "Segoe UI", Arial, sans-serif !important;
+        font-size: 14px !important;
+        font-weight: 400 !important;
+        color: #294638 !important;
+    }
+
+        .audit-page .audit-breadcrumb, .audit-page .audit-breadcrumb span, .audit-page .audit-breadcrumb strong {
+            font-size: 13px !important;
+            font-weight: 400 !important;
+        }
+
+        .audit-page .audit-heading h1 {
+            font-size: 22px !important;
+            font-weight: 600 !important;
+            color: #173e30 !important;
+            letter-spacing: 0 !important;
+        }
+
+        .audit-page .audit-card-heading h2, .audit-page .audit-table-top > div, .audit-page .audit-table-top strong {
+            font-size: 18px !important;
+            font-weight: 600 !important;
+            color: #084e38 !important;
+        }
+
+        .audit-page .audit-heading p, .audit-page .audit-card-heading p, .audit-page .audit-table-top > span {
+            font-size: 13px !important;
+            font-weight: 400 !important;
+            color: #718378 !important;
+        }
+
+        .audit-page .audit-search input, .audit-page .audit-date input, .audit-page .audit-date span, .audit-page .audit-clear {
+            font-family: inherit !important;
+            font-size: 14px !important;
+            font-weight: 400 !important;
+        }
+
+        .audit-page .audit-header-actions .rz-button, .audit-page .audit-header-actions .rz-button-text {
+            font-family: inherit !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0 !important;
+        }
+
+        .audit-page .audit-grid .rz-grid-table thead th, .audit-page .audit-grid .rz-grid-table thead th .rz-column-title {
+            font-family: inherit !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            color: #1d2922 !important;
+        }
+
+        .audit-page .audit-grid .rz-grid-table tbody td {
+            font-family: inherit !important;
+            font-size: 14px !important;
+            font-weight: 400 !important;
+            color: #294638 !important;
+            line-height: 1.55 !important;
+        }
+
+        .audit-page .audit-time strong, .audit-page .audit-operation, .audit-page .audit-user, .audit-page .audit-visit {
+            font-size: 14px !important;
+            font-weight: 600 !important;
+        }
+
+        .audit-page .audit-time span, .audit-page .audit-description, .audit-page .audit-muted {
+            font-size: 12px !important;
+            font-weight: 400 !important;
+            color: #74867a !important;
+        }
+
+        .audit-page .audit-count, .audit-page .audit-count span, .audit-page .audit-count strong {
+            font-size: 12px !important;
+            font-weight: 600 !important;
+        }
+
+        .audit-page .audit-grid .rz-paginator {
+            font-size: 12px !important;
+        }
+</style>
+
+@code {
+    private const int SoBanGhiMoiTrang = 15;
+    private const string DuongDanTongQuan = "/tong-quan";
+    private const string DinhDangGioPhut = "HH:mm";
+    private const string DinhDangNgayThangNam = "dd/MM/yyyy";
+    private const string TienToMaLuotKhach = "LK-";
+
+    private List<NhatKyHoatDong> _danhSach = new List<NhatKyHoatDong>();
+    private string _tuKhoa = string.Empty;
+    private DateTime? _tuNgay;
+    private DateTime? _denNgay;
+
+    /// <summary>
+    /// Lấy danh sách các bản ghi nhật ký hoạt động đã được lọc theo từ khóa và khoảng thời gian.
+    /// </summary>
+    private IEnumerable<NhatKyHoatDong> DanhSachDaLoc
+    {
+        get
+        {
+            return _danhSach.Where(KiemTraThoaManBoLoc);
+        }
+    }
+
+    /// <summary>
+    /// Khởi tạo component và tải dữ liệu nhật ký hoạt động khi trang được nạp.
+    /// </summary>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho quá trình khởi tạo.</returns>
+    protected override async Task OnInitializedAsync()
+    {
+        await NapLaiAsync();
+    }
+
+    /// <summary>
+    /// Tải lại toàn bộ danh sách nhật ký hoạt động mới nhất từ dịch vụ.
+    /// </summary>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho quá trình tải dữ liệu.</returns>
+    private async Task NapLaiAsync()
+    {
+        _danhSach = await NhatKy.LayTatCaAsync();
+    }
+
+    /// <summary>
+    /// Điều hướng người dùng quay trở về trang tổng quan hệ thống.
+    /// </summary>
+    private void DieuHuongVeTongQuan()
+    {
+        Navigation.NavigateTo(DuongDanTongQuan);
+    }
+
+    /// <summary>
+    /// Đặt lại toàn bộ các điều kiện bộ lọc tìm kiếm về trạng thái mặc định.
+    /// </summary>
+    private void XoaBoLoc()
+    {
+        _tuKhoa = string.Empty;
+        _tuNgay = null;
+        _denNgay = null;
+    }
+
+    /// <summary>
+    /// Kiểm tra xem một bản ghi nhật ký hoạt động có thỏa mãn các điều kiện lọc hiện tại hay không.
+    /// </summary>
+    /// <param name="nhatKy">Bản ghi nhật ký hoạt động cần kiểm tra.</param>
+    /// <returns><c>true</c> nếu bản ghi thỏa mãn bộ lọc; ngược lại là <c>false</c>.</returns>
+    private bool KiemTraThoaManBoLoc(NhatKyHoatDong nhatKy)
+    {
+        bool isMatchedKeyword = string.IsNullOrWhiteSpace(_tuKhoa)
+            || (nhatKy.TieuDe?.Contains(_tuKhoa, StringComparison.OrdinalIgnoreCase) ?? false)
+            || (nhatKy.TaiKhoan?.Contains(_tuKhoa, StringComparison.OrdinalIgnoreCase) ?? false)
+            || (nhatKy.MoTa?.Contains(_tuKhoa, StringComparison.OrdinalIgnoreCase) ?? false)
+            || (nhatKy.IdKhachRaVao?.ToString().Contains(_tuKhoa, StringComparison.OrdinalIgnoreCase) ?? false)
+            || (nhatKy.IdKhachRaVao.HasValue && DinhDangMaLuotKhach(nhatKy.IdKhachRaVao.Value).Contains(_tuKhoa, StringComparison.OrdinalIgnoreCase));
+
+        bool isFromDateValid = !_tuNgay.HasValue || nhatKy.ThoiGian.Date >= _tuNgay.Value.Date;
+        bool isToDateValid = !_denNgay.HasValue || nhatKy.ThoiGian.Date <= _denNgay.Value.Date;
+
+        return isMatchedKeyword && isFromDateValid && isToDateValid;
+    }
+
+    /// <summary>
+    /// Định dạng mã định danh lượt khách ra vào theo chuẩn hiển thị LK-XXXXXX.
+    /// </summary>
+    /// <param name="idKhachRaVao">Mã số định danh lượt khách ra vào.</param>
+    /// <returns>Chuỗi mã lượt khách đã được định dạng.</returns>
+    private static string DinhDangMaLuotKhach(int idKhachRaVao)
+    {
+        return $"{TienToMaLuotKhach}{idKhachRaVao:D6}";
+    }
+
+    /// <summary>
+    /// Xác định tên lớp CSS cho huy hiệu thao tác dựa vào nội dung tiêu đề.
+    /// </summary>
+    /// <param name="tieuDe">Tiêu đề của thao tác nghiệp vụ.</param>
+    /// <returns>Tên lớp CSS tương ứng với phân loại thao tác.</returns>
+    private static string LayLopThaoTac(string? tieuDe)
+    {
+        string noiDungTieuDe = (tieuDe ?? string.Empty).ToLowerInvariant();
+
+        if (noiDungTieuDe.Contains("xóa") || noiDungTieuDe.Contains("hủy"))
+        {
+            return "audit-operation-danger";
+        }
+
+        if (noiDungTieuDe.Contains("đăng xuất") || noiDungTieuDe.Contains("ra cổng") || noiDungTieuDe.Contains("check-out"))
+        {
+            return "audit-operation-exit";
+        }
+
+        if (noiDungTieuDe.Contains("sửa") || noiDungTieuDe.Contains("cập nhật") || noiDungTieuDe.Contains("gia hạn"))
+        {
+            return "audit-operation-edit";
+        }
+
+        if (noiDungTieuDe.Contains("chốt ca") || noiDungTieuDe.Contains("bàn giao"))
+        {
+            return "audit-operation-handover";
+        }
+
+        return "audit-operation-normal";
+    }
+
+    /// <summary>
+    /// Xác định tên biểu tượng (Icon) Radzen tương ứng với từng loại thao tác nghiệp vụ.
+    /// </summary>
+    /// <param name="tieuDe">Tiêu đề của thao tác nghiệp vụ.</param>
+    /// <returns>Tên biểu tượng Radzen tương ứng.</returns>
+    private static string LayBieuTuong(string? tieuDe)
+    {
+        string noiDungTieuDe = (tieuDe ?? string.Empty).ToLowerInvariant();
+
+        if (noiDungTieuDe.Contains("đăng nhập"))
+        {
+            return "login";
+        }
+
+        if (noiDungTieuDe.Contains("đăng xuất"))
+        {
+            return "logout";
+        }
+
+        if (noiDungTieuDe.Contains("check-in") || noiDungTieuDe.Contains("vào cổng"))
+        {
+            return "login";
+        }
+
+        if (noiDungTieuDe.Contains("check-out") || noiDungTieuDe.Contains("ra cổng"))
+        {
+            return "logout";
+        }
+
+        if (noiDungTieuDe.Contains("gia hạn"))
+        {
+            return "update";
+        }
+
+        if (noiDungTieuDe.Contains("chốt ca") || noiDungTieuDe.Contains("bàn giao"))
+        {
+            return "assignment_turned_in";
+        }
+
+        if (noiDungTieuDe.Contains("xóa"))
+        {
+            return "delete_outline";
+        }
+
+        if (noiDungTieuDe.Contains("sửa") || noiDungTieuDe.Contains("cập nhật"))
+        {
+            return "edit_note";
+        }
+
+        return "history";
+    }
+}

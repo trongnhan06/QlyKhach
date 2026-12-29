@@ -1,0 +1,1057 @@
+@page "/tong-quan"
+@rendermode InteractiveServer
+@using System
+@using System.Collections.Generic
+@using System.Globalization
+@using System.Linq
+@using System.Security.Claims
+@using System.Threading.Tasks
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Authorization
+@using QuanLyKhachSan.Models
+@using QuanLyKhachSan.Services
+@attribute [Authorize(Policy = "XemTongQuan")]
+@inject AuthenticationStateProvider XacThuc
+@inject DichVuNhatKy NhatKy
+@inject DichVuKhachRaVao DuLieu
+@inject NavigationManager Navigation
+
+<PageTitle>Tổng quan - Quản lý khách ra vào Học viện ANND</PageTitle>
+
+<style>
+    /* TongQuan: giao dien quan tri noi bo - scoped, khong thay doi layout chung */
+    .psa-dashboard {
+        --psa-green: #00583e;
+        --psa-deep: #003f2e;
+        --psa-ink: #193b2f;
+        --psa-muted: #61756a;
+        --psa-border: #dce7e0;
+        --psa-gold: #b99a4c;
+        width: 100%;
+        min-width: 0;
+        padding: 16px 18px 28px;
+        color: var(--psa-ink);
+        font: 15px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+
+        .psa-dashboard, .psa-dashboard *, .psa-dashboard *::before, .psa-dashboard *::after {
+            box-sizing: border-box;
+        }
+
+            /* Banner: cat phan nen trang nam SAN trong anh bang khung crop. */
+            .psa-dashboard > .psa-banner-crop {
+                display: block;
+                position: relative;
+                width: 100%;
+                aspect-ratio: 4.48 / 1;
+                overflow: hidden;
+                margin: 0 0 14px;
+                padding: 0;
+                border: 0;
+                border-radius: 7px;
+                background: #00583e;
+                box-shadow: none;
+            }
+
+                .psa-dashboard > .psa-banner-crop > img {
+                    display: block;
+                    position: absolute;
+                    inset: 0;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    object-position: center;
+                    border: 0;
+                    margin: 0;
+                    padding: 0;
+                    max-width: none;
+                    border-radius: 0;
+                }
+
+            /* KPI: de doc, nhan manh so lieu, khong trang tri qua muc */
+            .psa-dashboard .psa-stats {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 12px;
+                margin: 0 0 19px;
+            }
+
+            .psa-dashboard .psa-stat {
+                display: flex;
+                align-items: center;
+                gap: 13px;
+                min-width: 0;
+                min-height: 98px;
+                padding: 15px 16px;
+                background: #fff;
+                border: 1px solid var(--psa-border);
+                border-top: 3px solid var(--psa-green);
+                border-radius: 8px;
+                cursor: pointer;
+                box-shadow: 0 1px 2px rgba(0,40,25,.025);
+                transition: border-color .15s ease, box-shadow .15s ease;
+            }
+
+                .psa-dashboard .psa-stat.red {
+                    border-top-color: #bd3343;
+                }
+
+                .psa-dashboard .psa-stat:hover {
+                    border-color: #88b5a0;
+                    box-shadow: 0 3px 12px rgba(0,45,30,.08);
+                }
+
+            .psa-dashboard .psa-stat-icon {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex: 0 0 43px;
+                width: 43px;
+                height: 43px;
+                background: #eaf3ee;
+                border-radius: 8px;
+                color: #006644;
+            }
+
+            .psa-dashboard .psa-stat.red .psa-stat-icon {
+                background: #fcecee;
+                color: #b3263b;
+            }
+
+            .psa-dashboard .psa-stat-icon .rzi {
+                font-size: 22px;
+            }
+
+            .psa-dashboard .psa-stat-content {
+                min-width: 0;
+            }
+
+            .psa-dashboard .psa-stat h3 {
+                margin: 0 0 6px;
+                color: #344d42;
+                font-size: 13px;
+                font-weight: 0;
+                line-height: 1.35;
+                letter-spacing: .15px;
+            }
+
+            .psa-dashboard .psa-stat-value {
+                display: flex;
+                align-items: baseline;
+                flex-wrap: wrap;
+                gap: 5px 7px;
+            }
+
+                .psa-dashboard .psa-stat-value strong {
+                    color: var(--psa-deep);
+                    font-size: 29px;
+                    font-weight: 750;
+                    line-height: 1.05;
+                    font-variant-numeric: tabular-nums;
+                }
+
+                .psa-dashboard .psa-stat-value span {
+                    color: #51675a;
+                    font-size: 13px;
+                    line-height: 1.35;
+                    font-weight: 400;
+                }
+
+            /* Cong cu tac nghiep */
+            .psa-dashboard .academy-section-label {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                margin: 0 0 11px;
+                padding-left: 11px;
+                border-left: 3px solid var(--psa-gold);
+                color: #004d37;
+                font-size: 16px;
+                line-height: 1.4;
+                font-weight: 700;
+            }
+
+                .psa-dashboard .academy-section-label .rzi {
+                    font-size: 19px;
+                }
+
+            .psa-dashboard .psa-actions {
+                display: grid;
+                grid-template-columns: repeat(6, minmax(0,1fr));
+                gap: 10px;
+                margin: 0 0 18px;
+            }
+
+            .psa-dashboard .psa-action {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                width: 100%;
+                min-width: 0;
+                min-height: 89px;
+                padding: 12px 9px;
+                border: 1px solid var(--psa-border);
+                border-radius: 8px;
+                background: #fff;
+                color: #00533b;
+                font: 600 14px/1.35 "Segoe UI", Arial, sans-serif;
+                text-align: center;
+                cursor: pointer;
+                box-shadow: 0 1px 2px rgba(0,40,25,.025);
+                transition: background .15s, border-color .15s, transform .15s;
+            }
+
+                .psa-dashboard .psa-action:hover {
+                    background: #f1f8f4;
+                    border-color: #94bca8;
+                    transform: translateY(-1px);
+                }
+
+                .psa-dashboard .psa-action .rzi {
+                    font-size: 23px;
+                    color: #006b49;
+                }
+
+                .psa-dashboard .psa-action.purple {
+                    color: #b12b3d;
+                    border-bottom: 2px solid #c43b4a;
+                }
+
+                    .psa-dashboard .psa-action.purple .rzi {
+                        color: #b12b3d;
+                    }
+
+                .psa-dashboard .psa-action span {
+                    overflow-wrap: break-word;
+                }
+
+            /* Hai bang du lieu */
+            .psa-dashboard .psa-dashboard-grid {
+                display: grid;
+                grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+                align-items: stretch;
+                gap: 15px;
+                margin: 0 0 18px;
+            }
+
+            .psa-dashboard .psa-traffic-panel, .psa-dashboard .psa-recent-panel {
+                min-width: 0;
+                padding: 19px 20px 17px;
+                background: #fff;
+                border: 1px solid var(--psa-border);
+                border-top: 3px solid var(--psa-green);
+                border-radius: 8px;
+            }
+
+            .psa-dashboard .psa-panel-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                flex-wrap: wrap;
+                gap: 12px;
+                margin-bottom: 15px;
+            }
+
+                .psa-dashboard .psa-panel-header h2 {
+                    margin: 0 0 5px;
+                    color: #004d37;
+                    font-size: 19px;
+                    font-weight: 700;
+                    line-height: 1.4;
+                }
+
+                    .psa-dashboard .psa-panel-header h2 .rzi {
+                        margin-right: 7px;
+                        font-size: 20px;
+                        vertical-align: -2px;
+                    }
+
+                .psa-dashboard .psa-panel-header p {
+                    margin: 0;
+                    color: var(--psa-muted);
+                    font-size: 14px;
+                    line-height: 1.5;
+                }
+
+            .psa-dashboard .psa-legend {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 14px;
+                color: #52695b;
+                font-size: 13px;
+            }
+
+                .psa-dashboard .psa-legend span {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 7px;
+                }
+
+            .psa-dashboard .psa-dot-in, .psa-dashboard .psa-dot-out {
+                display: inline-block;
+                width: 10px;
+                height: 10px;
+                border-radius: 2px;
+            }
+
+            .psa-dashboard .psa-dot-in {
+                background: #006442;
+            }
+
+            .psa-dashboard .psa-dot-out {
+                background: #b69a52;
+            }
+
+            .psa-dashboard .psa-chart {
+                display: grid;
+                grid-template-columns: repeat(7,minmax(0,1fr));
+                gap: 8px;
+                height: 203px;
+                padding: 10px 8px 0;
+                border-bottom: 1px solid #e2eae5;
+                background: repeating-linear-gradient(to bottom,transparent 0,transparent 60px,#eef2ef 61px);
+            }
+
+            .psa-dashboard .psa-chart-day {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: flex-end;
+                min-width: 0;
+            }
+
+            .psa-dashboard .psa-bars {
+                display: flex;
+                align-items: flex-end;
+                justify-content: center;
+                gap: 5px;
+                width: 100%;
+                height: 158px;
+            }
+
+            .psa-dashboard .psa-bar {
+                width: 19px;
+                max-width: 43%;
+                border-radius: 3px 3px 0 0;
+                transition: height .2s;
+            }
+
+            .psa-dashboard .psa-bar-in {
+                background: #006442;
+            }
+
+            .psa-dashboard .psa-bar-out {
+                background: #b69a52;
+            }
+
+            .psa-dashboard .psa-chart-day > span {
+                padding: 8px 0;
+                color: #52695c;
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+            .psa-dashboard .psa-chart-footer {
+                display: flex;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 8px;
+                padding-top: 13px;
+                color: var(--psa-muted);
+                font-size: 12px;
+            }
+
+                .psa-dashboard .psa-chart-footer strong {
+                    color: #345448;
+                }
+
+            .psa-dashboard .psa-activity-list {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .psa-dashboard .psa-activity {
+                display: flex;
+                align-items: center;
+                gap: 13px;
+                padding: 12px 0;
+                border-bottom: 1px solid #e8efea;
+            }
+
+                .psa-dashboard .psa-activity:last-child {
+                    border-bottom: 0;
+                }
+
+            .psa-dashboard .psa-activity-dot {
+                flex: 0 0 9px;
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                background: #006442;
+                box-shadow: 0 0 0 3px #e8f2ec;
+            }
+
+                .psa-dashboard .psa-activity-dot.out {
+                    background: #b69a52;
+                    box-shadow: 0 0 0 3px #f5f0e3;
+                }
+
+            .psa-dashboard .psa-activity-info {
+                display: flex;
+                flex: 1;
+                flex-direction: column;
+                gap: 4px;
+                min-width: 0;
+            }
+
+                .psa-dashboard .psa-activity-info strong {
+                    color: #284b3a;
+                    font-size: 14px;
+                    font-weight: 650;
+                }
+
+                .psa-dashboard .psa-activity-info span {
+                    color: #617569;
+                    font-size: 12.5px;
+                    overflow-wrap: anywhere;
+                }
+
+            .psa-dashboard .psa-activity-time {
+                color: #6b7c71;
+                font-size: 12px;
+                white-space: nowrap;
+            }
+
+            .psa-dashboard .psa-empty-activity {
+                margin: 0;
+                padding: 35px 10px;
+                text-align: center;
+                color: var(--psa-muted);
+            }
+
+            .psa-dashboard .psa-stat:focus-visible, .psa-dashboard .psa-action:focus-visible {
+                outline: 3px solid #3c9875;
+                outline-offset: 3px;
+            }
+
+    @@media (max-width: 1200px) {
+        .psa-dashboard .psa-stats {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+
+        .psa-dashboard .psa-actions {
+            grid-template-columns: repeat(3,minmax(0,1fr));
+        }
+    }
+
+    @@media (max-width: 900px) {
+        .psa-dashboard .psa-dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 640px) {
+        .psa-dashboard {
+            padding: 10px 8px 22px;
+        }
+
+            .psa-dashboard .psa-stats {
+                grid-template-columns: 1fr;
+                gap: 9px;
+            }
+
+            .psa-dashboard .psa-actions {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+
+            .psa-dashboard .psa-traffic-panel, .psa-dashboard .psa-recent-panel {
+                padding: 15px 12px;
+            }
+
+            .psa-dashboard .psa-stat {
+                min-height: 80px;
+            }
+
+            .psa-dashboard .psa-panel-header h2 {
+                font-size: 17px;
+            }
+
+            .psa-dashboard .psa-activity-time {
+                font-size: 11px;
+            }
+    }
+
+    /* ===== TINH CHINH CO CHU: DUNG CLASS THUC TE CUA TONG QUAN ===== */
+    .psa-dashboard .psa-stat h3 {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .psa-dashboard .psa-stat-value span {
+        font-size: 14px;
+        line-height: 1.45;
+    }
+
+    .psa-dashboard .psa-action {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .psa-dashboard .psa-panel-header p {
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .psa-dashboard .psa-legend {
+        font-size: 14px;
+    }
+
+    .psa-dashboard .psa-chart-day > span {
+        font-size: 13px;
+    }
+
+    .psa-dashboard .psa-chart-footer {
+        font-size: 13px;
+    }
+
+    .psa-dashboard .psa-activity-info strong {
+        font-size: 15px;
+    }
+
+    .psa-dashboard .psa-activity-info span {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .psa-dashboard .psa-activity-time {
+        font-size: 13px;
+    }
+
+    .psa-dashboard .psa-recent-panel .rz-button {
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: none;
+    }
+
+    @@media (max-width: 640px) {
+        .psa-dashboard .psa-activity-time {
+            font-size: 12px;
+        }
+    }
+</style>
+
+<div class="psa-dashboard">
+
+    <!-- ========== BANNER ========== -->
+
+    <div class="psa-banner-crop">
+        <img src="/images/okenha.png"
+             loading="eager"
+             alt="Trung tâm chỉ huy và kiểm soát khách ra vào - Học viện An ninh nhân dân" />
+    </div>
+
+    <!-- ========== THỐNG KÊ ========== -->
+
+    <section class="psa-stats">
+
+        <div class="psa-stat green"
+             role="button"
+             tabindex="0"
+             @onclick="() => MoTrang(DuongDanKhachDangO)"
+             @onkeydown="suKienPhim => XuLyPhimThongKe(suKienPhim.Key, DuongDanKhachDangO)"
+             title="Xem danh sách khách đang làm việc">
+
+            <div class="psa-stat-icon">
+                <RadzenIcon Icon="groups" />
+            </div>
+
+            <div class="psa-stat-content">
+                <h3>KHÁCH ĐANG Ở TRONG</h3>
+                <div class="psa-stat-value">
+                    <strong>@_soKhachDangO</strong>
+                    <span>đoàn (@_tongSoNguoi người)</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="psa-stat red"
+             role="button"
+             tabindex="0"
+             @onclick="() => MoTrang(DuongDanKhachQuaGio)"
+             @onkeydown="suKienPhim => XuLyPhimThongKe(suKienPhim.Key, DuongDanKhachQuaGio)"
+             title="Xử lý các trường hợp quá giờ">
+
+            <div class="psa-stat-icon">
+                <RadzenIcon Icon="notification_important" />
+            </div>
+
+            <div class="psa-stat-content">
+                <h3>CẢNH BÁO QUÁ GIỜ</h3>
+                <div class="psa-stat-value">
+                    <strong>@_soKhachQuaGio</strong>
+                    <span>lượt cần đôn đốc</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="psa-stat yellow"
+             role="button"
+             tabindex="0"
+             @onclick="() => MoTrang(DuongDanBaoCaoCaTruc)"
+             @onkeydown="suKienPhim => XuLyPhimThongKe(suKienPhim.Key, DuongDanBaoCaoCaTruc)"
+             title="Kiểm kê thẻ khách trong ca">
+
+            <div class="psa-stat-icon">
+                <RadzenIcon Icon="badge" />
+            </div>
+
+            <div class="psa-stat-content">
+                <h3>THẺ KHÁCH ĐANG CẤP</h3>
+                <div class="psa-stat-value">
+                    <strong>@_soTheDangCap</strong>
+                    <span>thẻ đang lưu hành</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="psa-stat blue"
+             role="button"
+             tabindex="0"
+             @onclick="() => MoTrang(DuongDanLichSuRaVao)"
+             @onkeydown="suKienPhim => XuLyPhimThongKe(suKienPhim.Key, DuongDanLichSuRaVao)"
+             title="Tra cứu lịch sử khách đã ra về">
+
+            <div class="psa-stat-icon">
+                <RadzenIcon Icon="task_alt" />
+            </div>
+
+            <div class="psa-stat-content">
+                <h3>ĐÃ HOÀN TẤT RA CỔNG</h3>
+                <div class="psa-stat-value">
+                    <strong>@_soKhachDaRaVe</strong>
+                    <span>lượt đã thu hồi thẻ</span>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ========== THAO TÁC NHANH ========== -->
+
+    <div class="academy-section-label">
+        <RadzenIcon Icon="bolt" />
+        THAO TÁC NHANH
+    </div>
+
+    <section class="psa-actions">
+
+        <button type="button"
+                class="psa-action teal"
+                @onclick="() => MoTrang(DuongDanDatLichHen)">
+            <RadzenIcon Icon="event_available" />
+            <span>Đặt lịch hẹn khách</span>
+        </button>
+
+        <button type="button"
+                class="psa-action green"
+                @onclick="() => MoTrang(DuongDanQuanLyKhachRaVao)">
+            <RadzenIcon Icon="person_add" />
+            <span>Đăng ký khách vào</span>
+        </button>
+
+        <button type="button"
+                class="psa-action blue"
+                @onclick="() => MoTrang(DuongDanKhachDangO)">
+            <RadzenIcon Icon="how_to_reg" />
+            <span>Khách đang ở trong &amp; Trả thẻ</span>
+        </button>
+
+        <button type="button"
+                class="psa-action purple"
+                @onclick="() => MoTrang(DuongDanKhachQuaGio)">
+            <RadzenIcon Icon="warning_amber" />
+            <span>Cảnh báo quá giờ</span>
+        </button>
+
+        <button type="button"
+                class="psa-action cyan"
+                @onclick="() => MoTrang(DuongDanBaoCaoCaTruc)">
+            <RadzenIcon Icon="assignment" />
+            <span>Báo cáo &amp; Bàn giao ca</span>
+        </button>
+
+        <button type="button"
+                class="psa-action gold"
+                @onclick="() => MoTrang(DuongDanLichSuRaVao)">
+            <RadzenIcon Icon="history" />
+            <span>Sổ lịch sử ra vào</span>
+        </button>
+
+    </section>
+
+    <!-- ========== BIỂU ĐỒ VÀ NHẬT KÝ ========== -->
+
+    <div class="psa-dashboard-grid">
+
+        <!-- BIỂU ĐỒ 7 NGÀY -->
+
+        <section class="psa-traffic-panel">
+
+            <div class="psa-panel-header">
+
+                <div>
+                    <h2>
+                        <RadzenIcon Icon="bar_chart" />
+                        Lưu lượng khách ra vào trong 7 ngày gần nhất
+                    </h2>
+
+                    <p>
+                        Thống kê đối chiếu số lượt đăng ký vào cổng
+                        và hoàn tất thủ tục ra về
+                    </p>
+                </div>
+
+                <div class="psa-legend">
+                    <span>
+                        <i class="psa-dot-in"></i>
+                        Lượt vào cổng
+                    </span>
+
+                    <span>
+                        <i class="psa-dot-out"></i>
+                        Lượt đã ra về
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="psa-chart">
+
+                @foreach (DuLieuBieuDo duLieuNgay in _bieuDo7Ngay)
+                {
+                    <div class="psa-chart-day">
+
+                        <div class="psa-bars">
+
+                            <div class="psa-bar psa-bar-in"
+                                 style="height:@TinhChieuCaoCotBieuDo(duLieuNgay.LuotVao)%"
+                                 title="@($"Ngày {duLieuNgay.Nhan}: {duLieuNgay.LuotVao} lượt vào")">
+                            </div>
+
+                            <div class="psa-bar psa-bar-out"
+                                 style="height:@TinhChieuCaoCotBieuDo(duLieuNgay.LuotRa)%"
+                                 title="@($"Ngày {duLieuNgay.Nhan}: {duLieuNgay.LuotRa} lượt ra")">
+                            </div>
+
+                        </div>
+
+                        <span>@duLieuNgay.Nhan</span>
+
+                    </div>
+                }
+
+            </div>
+
+            <div class="psa-chart-footer">
+
+                <span>
+                    Tổng dữ liệu hệ thống:
+                    <strong>@DuLieu.DanhSachKhach.Count lượt đoàn khách</strong>
+                </span>
+
+                <span>
+                    Cập nhật lúc:
+                    <strong>@DateTime.Now.ToString(DinhDangThoiGianCapNhat)</strong>
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- NHẬT KÝ HOẠT ĐỘNG -->
+
+        <section class="psa-recent-panel">
+
+            <div class="psa-panel-header">
+
+                <div>
+                    <h2>
+                        <RadzenIcon Icon="security" />
+                        Nhật ký tác nghiệp gần đây
+                    </h2>
+
+                    <p>Các thao tác kiểm soát an ninh mới nhất</p>
+                </div>
+
+                <AuthorizeView Roles="@VaiTroAdmin">
+                    <Authorized>
+                        <RadzenButton Text="Toàn bộ nhật ký"
+                                      Icon="history"
+                                      Size="ButtonSize.Small"
+                                      ButtonStyle="ButtonStyle.Light"
+                                      Click="@(() => MoTrang(DuongDanNhatKyHeThong))" />
+                    </Authorized>
+                </AuthorizeView>
+
+            </div>
+
+            @if (_hoatDongGanDay.Count == 0)
+            {
+                <p class="psa-empty-activity">
+                    Chưa có hoạt động gần đây để hiển thị.
+                </p>
+            }
+            else
+            {
+                <div class="psa-activity-list">
+
+                    @foreach (NhatKyHoatDong hoatDong in _hoatDongGanDay)
+                    {
+                        <div class="psa-activity">
+
+                            <div class="psa-activity-dot @(hoatDong.IsLuotRa ? "out" : "in")">
+                            </div>
+
+                            <div class="psa-activity-info">
+
+                                <strong>@hoatDong.TieuDe</strong>
+
+                                @if (_isDangXemChiTietNhatKy)
+                                {
+                                    <span>
+                                        @hoatDong.MoTa — Đ/c:
+                                        <strong>@hoatDong.TaiKhoan</strong>
+                                    </span>
+                                }
+
+                            </div>
+
+                            <div class="psa-activity-time">
+                                @hoatDong.ThoiGian.ToString(DinhDangGioPhutNgayThang)
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            }
+
+        </section>
+
+    </div>
+
+</div>
+
+@code {
+    private const int SoLuongHoatDongGanDay = 6;
+    private const int SoNgayLuiBieuDo = 6;
+    private const int GiaTriToiThieuMaxLuot = 1;
+    private const int SoNguoiTruongDoanMacDinh = 1;
+    private const double ChieuCaoCotToiThieu = 3.0;
+    private const double TyLePhanTramToiDa = 100.0;
+
+    private const string VaiTroAdmin = "Admin";
+    private const string VaiTroTiepTan = "TiepTan";
+    private const string VaiTroTrucBan = "TrucBan";
+    private const string PhimEnter = "Enter";
+    private const string PhimKhoangTrang = " ";
+    private const string DinhDangNgayThang = "dd/MM";
+    private const string DinhDangGioPhutNgayThang = "HH:mm dd/MM";
+    private const string DinhDangThoiGianCapNhat = "HH:mm - dd/MM/yyyy";
+
+    private const string DuongDanQuanLyKhachRaVao = "/quan-ly-khach-ra-vao";
+    private const string DuongDanKhachDangO = "/quan-ly-khach-ra-vao?loc=dang-o";
+    private const string DuongDanKhachQuaGio = "/quan-ly-khach-ra-vao?loc=qua-gio";
+    private const string DuongDanBaoCaoCaTruc = "/bao-cao-ca-truc";
+    private const string DuongDanLichSuRaVao = "/lich-su-ra-vao";
+    private const string DuongDanDatLichHen = "/dat-lich-hen";
+    private const string DuongDanNhatKyHeThong = "/quan-tri/nhat-ky";
+
+    private readonly List<DuLieuBieuDo> _bieuDo7Ngay = new List<DuLieuBieuDo>();
+    private List<NhatKyHoatDong> _hoatDongGanDay = new List<NhatKyHoatDong>();
+
+    private int _soKhachDangO;
+    private int _tongSoNguoi;
+    private int _soKhachQuaGio;
+    private int _soTheDangCap;
+    private int _soKhachDaRaVe;
+    private int _maxLuot = GiaTriToiThieuMaxLuot;
+    private bool _isDangXemChiTietNhatKy;
+
+    /// <summary>
+    /// Khởi tạo component, tính toán số liệu thống kê, biểu đồ 7 ngày và tải danh sách nhật ký gần đây theo quyền người dùng.
+    /// </summary>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho quá trình khởi tạo.</returns>
+    protected override async Task OnInitializedAsync()
+    {
+        CapNhatThongKe();
+        CapNhatBieuDo();
+
+        AuthenticationState trangThaiXacThuc = await XacThuc.GetAuthenticationStateAsync();
+        ClaimsPrincipal nguoiDung = trangThaiXacThuc.User;
+        _isDangXemChiTietNhatKy = nguoiDung.IsInRole(VaiTroAdmin);
+
+        if (_isDangXemChiTietNhatKy)
+        {
+            _hoatDongGanDay = await NhatKy.LayMoiNhatAsync(SoLuongHoatDongGanDay);
+        }
+        else if (nguoiDung.IsInRole(VaiTroTiepTan) || nguoiDung.IsInRole(VaiTroTrucBan))
+        {
+            List<NhatKyHoatDong> tatCaNhatKy = await NhatKy.LayTatCaAsync();
+            _hoatDongGanDay = tatCaNhatKy
+                .Where(IsHoatDongNghiepVu)
+                .Take(SoLuongHoatDongGanDay)
+                .Select(mucNhatKy => new NhatKyHoatDong
+                {
+                    TieuDe = mucNhatKy.TieuDe,
+                    ThoiGian = mucNhatKy.ThoiGian,
+                    IsLuotRa = mucNhatKy.IsLuotRa
+                })
+                .ToList();
+        }
+    }
+
+    /// <summary>
+    /// Kiểm tra một bản ghi nhật ký có thuộc nhóm hoạt động nghiệp vụ hiển thị cho Tiếp tân và Trực ban hay không.
+    /// </summary>
+    /// <param name="mucNhatKy">Bản ghi nhật ký hoạt động cần kiểm tra.</param>
+    /// <returns><c>true</c> nếu là hoạt động nghiệp vụ; ngược lại là <c>false</c>.</returns>
+    private static bool IsHoatDongNghiepVu(NhatKyHoatDong mucNhatKy)
+    {
+        return mucNhatKy.TieuDe is "Check-in khách"
+            or "Sửa hồ sơ khách"
+            or "Khách ra cổng"
+            or "QR - Khách vào cổng"
+            or "QR - Khách ra cổng"
+            or "Tạo lịch hẹn"
+            or "Sửa lịch hẹn"
+            or "Cập nhật lịch hẹn"
+            or "Chốt ca trực";
+    }
+
+    /// <summary>
+    /// Tính toán và cập nhật các chỉ số thống kê KPI tổng quan về khách ra vào và thẻ khách.
+    /// </summary>
+    private void CapNhatThongKe()
+    {
+        IReadOnlyList<KhachRaVao> danhSachKhach = DuLieu.DanhSachKhach;
+
+        List<KhachRaVao> danhSachDangO = danhSachKhach
+            .Where(khach => khach.GioVao.HasValue && !khach.GioRa.HasValue)
+            .ToList();
+
+        _soKhachDangO = danhSachDangO.Count;
+
+        _tongSoNguoi = danhSachDangO.Sum(
+            khach => SoNguoiTruongDoanMacDinh + Convert.ToInt32(khach.SoNguoiDiCung ?? 0));
+
+        _soKhachQuaGio = danhSachDangO.Count(
+            khach => khach.GioDuKienRa < DateTime.Now);
+
+        _soTheDangCap = danhSachDangO.Count(
+            khach => !string.IsNullOrWhiteSpace(khach.MaTheKhach));
+
+        _soKhachDaRaVe = danhSachKhach.Count(
+            khach => khach.GioRa.HasValue);
+    }
+
+    /// <summary>
+    /// Tổng hợp số liệu lượt vào và lượt ra trong 7 ngày gần nhất để dựng biểu đồ cột.
+    /// </summary>
+    private void CapNhatBieuDo()
+    {
+        IReadOnlyList<KhachRaVao> danhSachKhach = DuLieu.DanhSachKhach;
+
+        _bieuDo7Ngay.Clear();
+
+        for (int soNgayLui = SoNgayLuiBieuDo; soNgayLui >= 0; soNgayLui--)
+        {
+            DateTime ngayThongKe = DateTime.Today.AddDays(-soNgayLui);
+
+            int soLuotVao = danhSachKhach.Count(khach =>
+                khach.GioVao.HasValue &&
+                khach.GioVao.Value.Date == ngayThongKe);
+
+            int soLuotRa = danhSachKhach.Count(khach =>
+                khach.GioRa.HasValue &&
+                khach.GioRa.Value.Date == ngayThongKe);
+
+            _bieuDo7Ngay.Add(new DuLieuBieuDo
+            {
+                Nhan = ngayThongKe.ToString(DinhDangNgayThang),
+                LuotVao = soLuotVao,
+                LuotRa = soLuotRa
+            });
+        }
+
+        _maxLuot = Math.Max(
+            GiaTriToiThieuMaxLuot,
+            _bieuDo7Ngay.Max(duLieuNgay => Math.Max(duLieuNgay.LuotVao, duLieuNgay.LuotRa)));
+    }
+
+    /// <summary>
+    /// Tính toán tỷ lệ phần trăm chiều cao của cột biểu đồ dựa trên số lượt thực tế.
+    /// </summary>
+    /// <param name="soLuot">Số lượt khách vào hoặc ra trong ngày.</param>
+    /// <returns>Chuỗi giá trị phần trăm chiều cao đã định dạng chuẩn InvariantCulture.</returns>
+    private string TinhChieuCaoCotBieuDo(int soLuot)
+    {
+        double phanTramChieuCao = soLuot == 0
+            ? 0
+            : Math.Max(ChieuCaoCotToiThieu, soLuot * TyLePhanTramToiDa / _maxLuot);
+
+        return phanTramChieuCao.ToString(CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Điều hướng người dùng đến đường dẫn trang đích được chỉ định.
+    /// </summary>
+    /// <param name="duongDanUrl">Đường dẫn URL cần chuyển tới.</param>
+    private void MoTrang(string duongDanUrl)
+    {
+        Navigation.NavigateTo(duongDanUrl);
+    }
+
+    /// <summary>
+    /// Xử lý sự kiện nhấn phím Enter hoặc phím khoảng trắng trên các thẻ thống kê KPI để điều hướng trang.
+    /// </summary>
+    /// <param name="phimNhan">Tên phím người dùng vừa nhấn.</param>
+    /// <param name="duongDanUrl">Đường dẫn URL cần chuyển tới.</param>
+    private void XuLyPhimThongKe(string phimNhan, string duongDanUrl)
+    {
+        if (phimNhan == PhimEnter || phimNhan == PhimKhoangTrang)
+        {
+            MoTrang(duongDanUrl);
+        }
+    }
+
+    /// <summary>
+    /// Lớp mô hình nội bộ lưu trữ số liệu thống kê lượt vào và lượt ra của từng ngày trên biểu đồ.
+    /// </summary>
+    private sealed class DuLieuBieuDo
+    {
+        /// <summary>
+        /// Nhãn hiển thị ngày tháng trên trục ngang của biểu đồ (định dạng dd/MM).
+        /// </summary>
+        public string Nhan { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Tổng số lượt khách đăng ký vào cổng trong ngày.
+        /// </summary>
+        public int LuotVao { get; set; }
+
+        /// <summary>
+        /// Tổng số lượt khách đã hoàn tất thủ tục ra cổng trong ngày.
+        /// </summary>
+        public int LuotRa { get; set; }
+    }
+}

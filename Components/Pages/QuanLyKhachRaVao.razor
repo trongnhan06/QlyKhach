@@ -1,0 +1,1859 @@
+@page "/quan-ly-khach-ra-vao"
+@inherits TrangCoPhanQuyen
+@rendermode InteractiveServer
+@using System
+@using System.Collections.Generic
+@using System.ComponentModel
+@using System.ComponentModel.DataAnnotations
+@using System.Globalization
+@using System.IO
+@using System.Linq
+@using System.Reflection
+@using System.Security.Claims
+@using System.Text.RegularExpressions
+@using System.Threading.Tasks
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.Extensions.Logging
+@using QuanLyKhachSan.Models
+@using QuanLyKhachSan.Services
+@attribute [Authorize(Policy = "QuanLyKhach")]
+@inject DichVuKhachRaVao DuLieuKhach
+@inject NavigationManager Navigation
+@inject ILogger<QuanLyKhachRaVao> Logger
+
+<PageTitle>Đăng ký & Quản lý Khách ra vào - Học viện ANND</PageTitle>
+
+<style>
+    .quan-ly-wrapper {
+        --ql-green: #07543f;
+        --ql-ink: #263d32;
+        --ql-muted: #687a70;
+        --ql-border: #dce6df;
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        color: var(--ql-ink);
+        max-width: 1720px;
+        margin: 0 auto;
+        padding: 20px 20px 28px !important;
+        min-width: 0;
+    }
+
+        .quan-ly-wrapper * {
+            box-sizing: border-box;
+        }
+
+        .quan-ly-wrapper .ql-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 12px;
+            color: #74837a;
+            font-size: 14px;
+            min-height: 22px;
+        }
+
+            .quan-ly-wrapper .ql-breadcrumb strong {
+                color: #42634f;
+                font-weight: 600;
+            }
+
+        .quan-ly-wrapper .ql-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 15px 18px;
+            margin-bottom: 16px;
+            background: #fff;
+            border: 1px solid var(--ql-border);
+            border-radius: 9px;
+        }
+
+        .quan-ly-wrapper .ql-heading-main {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .quan-ly-wrapper .ql-heading-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 43px;
+            width: 43px;
+            height: 43px;
+            border-radius: 7px;
+            background: #e9f2ec;
+            color: var(--ql-green);
+        }
+
+        .quan-ly-wrapper .ql-heading h1 {
+            margin: 0 0 3px;
+            color: #263c31;
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .quan-ly-wrapper .ql-heading-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .quan-ly-wrapper .ql-home-btn, .quan-ly-wrapper .ql-register-btn {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 39px !important;
+            padding: 0 14px !important;
+            border-radius: 6px !important;
+            font: 600 14px "Segoe UI", Arial, sans-serif !important;
+            cursor: pointer;
+            box-shadow: none !important;
+        }
+
+        .quan-ly-wrapper .ql-home-btn {
+            border: 1px solid #d5e1d8;
+            background: #fff;
+            color: #22543d;
+        }
+
+        .quan-ly-wrapper .ql-register-btn {
+            border: 1px solid var(--ql-green) !important;
+            background: var(--ql-green) !important;
+            color: #fff !important;
+        }
+
+        .quan-ly-wrapper .ql-tabs {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            border-bottom: 1px solid var(--ql-border);
+            margin-bottom: 14px;
+        }
+
+        .quan-ly-wrapper .ql-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 11px 9px;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            background: transparent;
+            color: #64776b;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .quan-ly-wrapper .ql-tab.active {
+                color: var(--ql-green);
+                border-bottom-color: var(--ql-green);
+            }
+
+        .quan-ly-wrapper .ql-panel {
+            min-width: 0;
+            background: #fff;
+            border: 1px solid var(--ql-border);
+            border-radius: 9px;
+            overflow: hidden;
+        }
+
+        .quan-ly-wrapper .ql-panel-top {
+            padding: 18px 19px 15px;
+        }
+
+        .quan-ly-wrapper .ql-panel-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+            .quan-ly-wrapper .ql-panel-title h2 {
+                margin: 0 0 4px;
+                font-size: 20px;
+                font-weight: 700;
+                color: #164b37;
+            }
+
+        .quan-ly-wrapper .ql-count {
+            padding: 6px 10px;
+            background: #eaf4ed;
+            border: 1px solid #d6e6db;
+            border-radius: 5px;
+            color: var(--ql-green);
+            font-size: 14px;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .quan-ly-wrapper .ql-filter-card {
+            display: grid;
+            grid-template-columns: minmax(240px,2fr) minmax(150px,1fr) minmax(150px,1fr) auto;
+            gap: 10px;
+            margin-top: 17px;
+        }
+
+        .quan-ly-wrapper .form-control, .quan-ly-wrapper .form-select {
+            min-height: 40px;
+            border: 1px solid #d4e0d8;
+            border-radius: 6px;
+            background: #fff;
+            color: #30483a;
+            font-size: 14px;
+        }
+
+        .quan-ly-wrapper .ql-reset {
+            min-height: 40px;
+            padding: 0 13px;
+            background: #fff;
+            border: 1px solid #d4e0d8;
+            border-radius: 6px;
+            color: #315b45;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .quan-ly-wrapper .ql-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .quan-ly-wrapper .ql-chip {
+            padding: 7px 11px;
+            border: 1px solid #d9e4dc;
+            border-radius: 5px;
+            background: #fff;
+            color: #4c6354;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .quan-ly-wrapper .ql-chip.active {
+                background: #eaf4ed;
+                color: var(--ql-green);
+                border-color: #a8cdb7;
+            }
+
+            .quan-ly-wrapper .ql-chip.danger {
+                color: #ad303a;
+            }
+
+                .quan-ly-wrapper .ql-chip.danger.active {
+                    background: #fff0f1;
+                    border-color: #e6b7bf;
+                }
+
+        .quan-ly-wrapper .ql-radzen-grid .rz-grid-table {
+            width: 100% !important;
+            min-width: 1200px !important;
+            table-layout: fixed !important;
+            border-collapse: collapse;
+        }
+
+            .quan-ly-wrapper .ql-radzen-grid .rz-grid-table thead th {
+                background: #edf2ee !important;
+                color: #354a3e !important;
+                font-size: 14px !important;
+                font-weight: 700 !important;
+                padding: 12px 11px !important;
+                border-bottom: 1px solid #dbe5dd;
+            }
+
+            .quan-ly-wrapper .ql-radzen-grid .rz-grid-table tbody td {
+                padding: 8px 8px !important;
+                vertical-align: middle;
+                line-height: 1.35;
+                color: #35483b;
+                font-size: 14px !important;
+                border-bottom: 1px solid #e6ede7;
+            }
+
+        /* Các nút thao tác: đồng bộ với mẫu nút Chi tiết viền xanh. */
+        .quan-ly-wrapper .ql-table-card {
+            overflow-x: auto;
+        }
+
+        .quan-ly-wrapper .ql-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: nowrap;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .quan-ly-wrapper .ql-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            min-width: 42px;
+            height: 42px;
+            padding: 0;
+            border: 1px solid #cfe2d5;
+            border-radius: 9px;
+            background: #fff;
+            color: #07543f;
+            font: 600 14px "Segoe UI", Arial, sans-serif;
+            line-height: 1.2;
+            white-space: nowrap;
+            cursor: pointer;
+            box-shadow: none;
+            transition: background-color .15s, border-color .15s, color .15s;
+        }
+
+            /* Chỉ hiện icon để ba thao tác vừa cột; tên thao tác vẫn có trong aria-label/title. */
+            .quan-ly-wrapper .ql-action span:not(.rzi):not(.rz-icon) {
+                display: none;
+            }
+
+            .quan-ly-wrapper .ql-action .rzi,
+            .quan-ly-wrapper .ql-action .rz-icon {
+                font-size: 19px;
+                line-height: 1;
+            }
+
+            .quan-ly-wrapper .ql-action:hover {
+                background: #eaf4ed;
+                border-color: #a8cdb7;
+                color: #07543f;
+            }
+
+            .quan-ly-wrapper .ql-action:focus-visible {
+                outline: 2px solid #08714f;
+                outline-offset: 2px;
+            }
+
+        .quan-ly-wrapper .ql-cell-main {
+            color: #263c31;
+            font-size: 15px;
+            font-weight: 650;
+        }
+
+        .quan-ly-wrapper .ql-cell-sub {
+            color: #718075;
+            font-size: 13px;
+            margin-top: 3px;
+        }
+
+        .quan-ly-wrapper .ql-code {
+            color: #086747;
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .quan-ly-wrapper .ql-status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .quan-ly-wrapper .ql-status-in {
+            background: #e6f3ea;
+            color: #096747;
+        }
+
+        .quan-ly-wrapper .ql-status-done {
+            background: #eef1ef;
+            color: #586a5e;
+        }
+
+        .quan-ly-wrapper .ql-status-late {
+            background: #fff0f1;
+            color: #ad303a;
+        }
+
+    .ql-modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1055;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(19,36,27,.55);
+    }
+
+    .ql-modal-dialog {
+        width: 100%;
+        max-width: 840px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid #d6e3d9;
+        border-radius: 9px;
+    }
+
+    .ql-modal-header {
+        padding: 16px 22px;
+        background: #07543f;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+    }
+
+    /* Chỉ áp dụng cho biểu mẫu thêm/sửa khách; không ảnh hưởng xác nhận ra cổng. */
+    .ql-form-overlay {
+        padding: 12px;
+    }
+
+    .ql-modal-dialog.ql-form-modal {
+        width: 100%;
+        max-width: 1280px;
+        max-height: calc(100dvh - 24px);
+        border-radius: 12px;
+    }
+
+    .ql-form-modal .ql-modal-header {
+        padding: 11px 20px;
+        min-height: 58px;
+        gap: 12px;
+    }
+
+        .ql-form-modal .ql-modal-header h5 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 650;
+            line-height: 1.25;
+        }
+
+    .ql-form-modal .ql-form-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 14px 20px;
+        overscroll-behavior: contain;
+    }
+
+        .ql-form-modal .ql-form-body .row.g-3 {
+            --bs-gutter-x: .9rem;
+            --bs-gutter-y: .65rem;
+        }
+
+        .ql-form-modal .ql-form-body .row.mb-4 {
+            margin-bottom: .85rem !important;
+        }
+
+        .ql-form-modal .ql-form-body h6.border-bottom,
+        .ql-form-modal .ql-form-body .border-bottom.pb-2 {
+            padding-bottom: 7px !important;
+            margin-bottom: 9px !important;
+        }
+
+        .ql-form-modal .ql-form-body .form-label {
+            margin-bottom: 4px;
+        }
+
+        .ql-form-modal .ql-form-body .form-control,
+        .ql-form-modal .ql-form-body .form-select {
+            min-height: 37px;
+            padding: 6px 10px;
+            font-size: 14px;
+        }
+
+    .ql-form-modal .ql-form-footer {
+        flex-shrink: 0;
+        padding: 10px 20px;
+    }
+
+    @@media (max-width: 767px) {
+        .ql-form-overlay {
+            padding: 8px;
+        }
+
+        .ql-modal-dialog.ql-form-modal {
+            max-height: calc(100dvh - 16px);
+            border-radius: 9px;
+        }
+
+        .ql-form-modal .ql-modal-header {
+            padding: 11px 14px;
+        }
+
+        .ql-form-modal .ql-form-body {
+            padding: 12px 14px;
+        }
+
+        .ql-form-modal .ql-form-footer {
+            padding: 9px 14px;
+        }
+    }
+
+    /* Đồng bộ kiểu chữ với trang Sổ lịch sử ra vào; chỉ ảnh hưởng trang này. */
+    .quan-ly-wrapper .ql-panel-title p {
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #72857a;
+        margin: 0;
+    }
+
+    .quan-ly-wrapper .ql-form-body .form-label {
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 14px;
+        font-weight: 600 !important;
+    }
+
+    .quan-ly-wrapper .ql-form-body h6 {
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 650 !important;
+    }
+
+    .quan-ly-wrapper .ql-form-body .form-control,
+    .quan-ly-wrapper .ql-form-body .form-select {
+        font-size: 14px;
+    }
+
+    /* DONG BO CHU THEO BAO CAO CA TRUC - KHONG DOI CHUC NANG */
+    .quan-ly-wrapper {
+        font-family: "Segoe UI", Arial, sans-serif !important;
+        font-size: 14px !important;
+        font-weight: 400 !important;
+        color: #294638 !important;
+    }
+
+        .quan-ly-wrapper .ql-breadcrumb, .quan-ly-wrapper .ql-breadcrumb span, .quan-ly-wrapper .ql-breadcrumb strong {
+            font-size: 13px !important;
+            font-weight: 400 !important;
+        }
+
+        .quan-ly-wrapper .ql-heading h1 {
+            font-size: 22px !important;
+            font-weight: 600 !important;
+            color: #173e30 !important;
+            letter-spacing: 0 !important;
+        }
+
+        .quan-ly-wrapper .ql-panel-title h2 {
+            font-size: 18px !important;
+            font-weight: 600 !important;
+            color: #084e38 !important;
+        }
+
+        .quan-ly-wrapper .ql-panel-title p {
+            font-size: 13px !important;
+            font-weight: 400 !important;
+            color: #718378 !important;
+        }
+
+        .quan-ly-wrapper .ql-tab, .quan-ly-wrapper .ql-chip, .quan-ly-wrapper .ql-reset, .quan-ly-wrapper .ql-home-btn, .quan-ly-wrapper .ql-register-btn, .quan-ly-wrapper .ql-count {
+            font-family: inherit !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0 !important;
+        }
+
+        .quan-ly-wrapper .ql-register-btn {
+            text-transform: none !important;
+        }
+
+        .quan-ly-wrapper .form-control, .quan-ly-wrapper .form-select, .quan-ly-wrapper input, .quan-ly-wrapper select, .quan-ly-wrapper textarea {
+            font-family: inherit !important;
+            font-size: 14px !important;
+            font-weight: 400 !important;
+        }
+
+        .quan-ly-wrapper .ql-radzen-grid .rz-grid-table thead th, .quan-ly-wrapper .ql-radzen-grid .rz-grid-table thead th .rz-column-title {
+            font-family: inherit !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            color: #1d2922 !important;
+        }
+
+        .quan-ly-wrapper .ql-radzen-grid .rz-grid-table tbody td {
+            font-family: inherit !important;
+            font-size: 14px !important;
+            font-weight: 400 !important;
+            color: #294638 !important;
+            line-height: 1.55 !important;
+        }
+
+        .quan-ly-wrapper .ql-cell-main {
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            color: #183e2e !important;
+        }
+
+        .quan-ly-wrapper .ql-cell-sub {
+            font-size: 12px !important;
+            font-weight: 400 !important;
+            color: #74867a !important;
+        }
+
+        .quan-ly-wrapper .ql-code {
+            font-size: 14px !important;
+            font-weight: 600 !important;
+        }
+
+        .quan-ly-wrapper .ql-status {
+            font-size: 12px !important;
+            font-weight: 600 !important;
+        }
+
+        .quan-ly-wrapper .ql-form-body .form-label {
+            font-size: 13px !important;
+            font-weight: 600 !important;
+        }
+
+        .quan-ly-wrapper .ql-form-body h6 {
+            font-size: 16px !important;
+            font-weight: 600 !important;
+        }
+
+    .ql-form-modal .ql-modal-header h5 {
+        font-size: 18px !important;
+        font-weight: 600 !important;
+    }
+</style>
+
+<div class="quan-ly-wrapper container-fluid py-2">
+    <nav class="ql-breadcrumb" aria-label="Đường dẫn trang">
+        <RadzenIcon Icon="home" />
+        <span>Tổng quan</span>
+        <RadzenIcon Icon="chevron_right" />
+        <strong>Quản lý khách ra vào</strong>
+    </nav>
+    <header class="ql-heading">
+        <div class="ql-heading-main">
+            <div class="ql-heading-icon"><RadzenIcon Icon="badge" /></div>
+            <div>
+                <h1>Quản lý khách ra vào</h1>
+            </div>
+        </div>
+        <div class="ql-heading-actions">
+            <button type="button" class="ql-home-btn" @onclick="DieuHuongVeTongQuan">
+                <RadzenIcon Icon="arrow_back" /> Về tổng quan
+            </button>
+            <RadzenButton Text="Đăng ký khách mới" Icon="person_add" class="ql-register-btn" Click="@MoModalThemMoi" />
+        </div>
+    </header>
+
+    @if (!string.IsNullOrEmpty(_thongBaoThaoTac))
+    {
+        <div class="alert @(_isLuuThanhCong ? "alert-success" : "alert-danger") py-2 px-3 mb-3 fw-semibold d-flex justify-content-between align-items-center">
+            <span>@_thongBaoThaoTac</span>
+            <button type="button" class="btn-close btn-sm" @onclick="DongThongBaoThaoTac"></button>
+        </div>
+    }
+
+    <div class="ql-tabs">
+        <button type="button" class="ql-tab @(_locTrangThai != TrangThaiDaRaVe ? "active" : "")" @onclick="() => ChonLocTrangThai(string.Empty)"><RadzenIcon Icon="list_alt" /> Danh sách khách</button>
+        <button type="button" class="ql-tab @(_locTrangThai == TrangThaiDaRaVe ? "active" : "")" @onclick="() => ChonLocTrangThai(TrangThaiDaRaVe)"><RadzenIcon Icon="history" /> Lịch sử ra vào</button>
+    </div>
+
+    <div class="ql-panel mb-4">
+        <div class="ql-panel-top">
+            <div class="ql-panel-title">
+                <div><h2>Danh sách hồ sơ khách</h2><p>Tra cứu, cập nhật và kiểm soát các lượt khách ra vào</p></div>
+                <span class="ql-count">@DanhSachDaLoc.Count() hồ sơ</span>
+            </div>
+            <div class="ql-filter-card">
+                <input type="text" class="form-control" placeholder="Tìm họ tên, CCCD, SĐT, mã thẻ..." value="@_tuKhoaTimKiem" @oninput="KhiTimKiem" />
+                <select class="form-select" @bind="_locPhanLoai" @bind:after="VeTrangDau">
+                    <option value="">Tất cả phân loại</option>
+                    @foreach (string phanLoai in DanhSachPhanLoaiCoSan)
+                    {
+                        <option value="@phanLoai">@phanLoai</option>
+                    }
+                </select>
+                <select class="form-select" @bind="_locTrangThai" @bind:after="VeTrangDau">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="@TrangThaiDangOTrong">Đang ở trong</option>
+                    <option value="@TrangThaiQuaGio">Quá giờ</option>
+                    <option value="@TrangThaiDaRaVe">Đã ra về</option>
+                </select>
+                @if (_locTrangThai == TrangThaiQuaGio)
+                {
+                    <select class="form-select" aria-label="Đơn vị tiếp đón" @bind="_donViQuaGio" @bind:after="VeTrangDau">
+                        <option value="">Mọi đơn vị tiếp đón</option>
+                        @foreach (string donVi in DanhSachDonViQuaGio)
+                        {
+                            <option value="@donVi">@donVi</option>
+                        }
+                    </select>
+                    <select class="form-select" aria-label="Mức quá giờ" @bind="_mucQuaGio" @bind:after="VeTrangDau">
+                        <option value="0">Mọi mức quá giờ</option>
+                        <option value="1">Dưới 1 giờ</option>
+                        <option value="2">Từ 1 đến dưới 3 giờ</option>
+                        <option value="3">Từ 3 giờ trở lên</option>
+                    </select>
+                }
+                <button type="button" class="ql-reset" @onclick="XoaBoLoc"><RadzenIcon Icon="refresh" /> Làm mới</button>
+            </div>
+            <div class="ql-chips">
+                <button type="button" class="ql-chip @(string.IsNullOrEmpty(_locTrangThai) ? "active" : "")" @onclick="() => ChonLocTrangThai(string.Empty)">Tất cả (@DuLieuKhach.DanhSachKhach.Count)</button>
+                <button type="button" class="ql-chip @(_locTrangThai == TrangThaiDangOTrong ? "active" : "")" @onclick="() => ChonLocTrangThai(TrangThaiDangOTrong)">Đang ở trong (@DuLieuKhach.DanhSachKhach.Count(khach => !khach.GioRa.HasValue))</button>
+                <button type="button" class="ql-chip danger @(_locTrangThai == TrangThaiQuaGio ? "active" : "")" @onclick="() => ChonLocTrangThai(TrangThaiQuaGio)">Quá giờ (@DuLieuKhach.DanhSachKhach.Count(khach => TinhTrangThai(khach) == TrangThaiQuaGio))</button>
+                <button type="button" class="ql-chip @(_locTrangThai == TrangThaiDaRaVe ? "active" : "")" @onclick="() => ChonLocTrangThai(TrangThaiDaRaVe)">Đã ra về (@DuLieuKhach.DanhSachKhach.Count(khach => TinhTrangThai(khach) == TrangThaiDaRaVe))</button>
+            </div>
+        </div>
+
+        <div class="ql-table-card">
+            <RadzenDataGrid @ref="_bangQuanLyKhach"
+                            TItem="KhachRaVao"
+                            Data="@DanhSachDaLoc"
+                            class="ql-radzen-grid"
+                            AllowPaging="true"
+                            PageSize="@SoBanGhiMoiTrang"
+                            AllowSorting="true"
+                            AllowFiltering="false"
+                            AllowAlternatingRows="false"
+                            Density="Density.Compact"
+                            ShowPagingSummary="true"
+                            PagingSummaryFormat="Trang {0}/{1} - {2} hồ sơ"
+                            RowRender="@DanhDauKhachQuaGio"
+                            EmptyText="Không có dữ liệu khách phù hợp.">
+                <Columns>
+                    <RadzenDataGridColumn TItem="KhachRaVao" Property="MaLuotHienThi" Title="MÃ LƯỢT" Width="8%">
+                        <Template Context="hoSoKhach">
+                            <strong class="ql-code">@hoSoKhach.MaLuotHienThi</strong>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="KhachRaVao" Property="HoTen" Title="THÔNG TIN KHÁCH" Width="17%">
+                        <Template Context="hoSoKhach">
+                            <div class="ql-cell-main">
+                                @hoSoKhach.HoTen
+                                @if (hoSoKhach.SoNguoiDiCung > 0)
+                                {
+                                    <span class="badge bg-secondary ms-1">+@hoSoKhach.SoNguoiDiCung</span>
+                                }
+                            </div>
+                            <div class="ql-cell-sub">CCCD: @(hoSoKhach.SoCCCD ?? "—")</div>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="KhachRaVao" Property="PhanLoaiKhach" Title="PHÂN LOẠI" Width="16%">
+                        <Template Context="hoSoKhach">
+                            <span class="ql-type">@hoSoKhach.PhanLoaiKhach</span>
+                            <div class="ql-cell-sub" title="@hoSoKhach.DonViKhach">@(string.IsNullOrWhiteSpace(hoSoKhach.DonViKhach) ? "Cá nhân" : hoSoKhach.DonViKhach)</div>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="KhachRaVao" Property="NguoiTiepDon" Title="ĐƠN VỊ TIẾP ĐÓN" Width="21%">
+                        <Template Context="hoSoKhach">
+                            <div class="ql-cell-main">@hoSoKhach.NguoiTiepDon</div>
+                            <div class="ql-cell-sub">@hoSoKhach.DonViTiepDon</div>
+                            <div class="ql-cell-sub" title="@hoSoKhach.MucDich">@hoSoKhach.MucDich</div>
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <!-- THỜI GIAN HIỂN THỊ GIỜ VÀO VÀ GIỜ RA THỰC TẾ -->
+                    <RadzenDataGridColumn TItem="KhachRaVao" Property="GioVao" Title="THỜI GIAN" Width="14%">
+                        <Template Context="hoSoKhach">
+                            <div>
+                                Vào: <strong>@(hoSoKhach.GioVao?.ToString(DinhDangGioPhutNgayThang) ?? "—")</strong>
+                            </div>
+                            @if (hoSoKhach.GioRa.HasValue)
+                            {
+                                <div class="ql-cell-sub">
+                                    Ra về: <strong>@hoSoKhach.GioRa.Value.ToString(DinhDangGioPhutNgayThang)</strong>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="ql-cell-sub">
+                                    Dự kiến: @(hoSoKhach.GioDuKienRa?.ToString(DinhDangGioPhutNgayThang) ?? "—")
+                                </div>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="KhachRaVao" Title="TRẠNG THÁI" Width="11%" Sortable="false">
+                        <Template Context="hoSoKhach">
+                            @{
+                                string trangThaiHienTai = TinhTrangThai(hoSoKhach);
+                            }
+                            @if (trangThaiHienTai == TrangThaiDaRaVe)
+                            {
+                                <span class="ql-status ql-status-done">Đã ra về</span>
+                            }
+                            else if (trangThaiHienTai == TrangThaiQuaGio)
+                            {
+                                <span class="ql-status ql-status-late">Quá giờ</span>
+                                <div class="ql-cell-sub">@HienThiThoiGianQuaGio(hoSoKhach)</div>
+                            }
+                            else
+                            {
+                                <span class="ql-status ql-status-in">Đang ở trong</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="KhachRaVao" Title="THAO TÁC" Width="13%" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
+                        <Template Context="hoSoKhach">
+                            <div class="ql-actions">
+                                <button type="button" class="ql-action" aria-label="Xem chi tiết" title="Xem chi tiết" @onclick="() => XemChiTiet(hoSoKhach.IdKhachRaVao)">
+                                    <RadzenIcon Icon="visibility" /> <span>Chi tiết</span>
+                                </button>
+                                <button type="button" class="ql-action" aria-label="Chỉnh sửa" title="Chỉnh sửa" @onclick="() => MoModalSua(hoSoKhach)">
+                                    <RadzenIcon Icon="edit" /> <span>Chỉnh sửa</span>
+                                </button>
+                                @if (!hoSoKhach.GioRa.HasValue)
+                                {
+                                    <button type="button" class="ql-action ql-action-exit" aria-label="Xác nhận ra cổng" title="Xác nhận ra cổng" @onclick="() => MoXacNhanRaCong(hoSoKhach)">
+                                        <RadzenIcon Icon="logout" /> <span>Ra cổng</span>
+                                    </button>
+                                }
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL XÁC NHẬN RA CỔNG -->
+@if (_isHienThiXacNhanRaCong && _khachCanRaCong is not null)
+{
+    <div class="ql-modal-overlay">
+        <div class="card ql-modal-dialog" style="max-width: 500px;" role="dialog">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center p-3">
+                <strong>Xác nhận khách ra cổng</strong>
+                <button type="button" class="btn-close btn-close-white" @onclick="DongXacNhanRaCong"></button>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-3 fw-semibold">@_khachCanRaCong.HoTen — @_khachCanRaCong.MaLuotHienThi</div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Giờ ra thực tế</label>
+                    <div class="form-control bg-light d-flex align-items-center gap-2">
+                        <RadzenIcon Icon="schedule" /> Tự động ghi nhận khi xác nhận ra cổng
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(_khachCanRaCong.MaTheKhach))
+                {
+                    <div class="form-check mb-3">
+                        <input id="nhan-lai-the" type="checkbox" class="form-check-input" @bind="_hasNhanLaiThe" />
+                        <label for="nhan-lai-the" class="form-check-label fw-semibold">Tôi đã nhận lại thẻ khách.</label>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(_loiRaCong))
+                {
+                    <div class="alert alert-danger mb-0">@_loiRaCong</div>
+                }
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-end gap-2 p-3">
+                <button type="button" class="btn btn-outline-secondary" @onclick="DongXacNhanRaCong">Hủy</button>
+                <button type="button" class="btn btn-success" @onclick="XacNhanRaCong" disabled="@_isDangXuLyRaCong">@(_isDangXuLyRaCong ? "Đang xử lý..." : "Xác nhận")</button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- MODAL THÊM / SỬA HỒ SƠ -->
+@if (_isHienThiModal)
+{
+    <div class="ql-modal-overlay ql-form-overlay">
+        <div class="ql-modal-dialog ql-form-modal">
+            <div class="ql-modal-header">
+                <h5>@(_isDangChinhSua ? "Cập nhật hồ sơ khách" : "Đăng ký khách vào Học viện")</h5>
+                <button type="button" class="btn-close btn-close-white" @onclick="DongModal"></button>
+            </div>
+            <EditForm Model="_khachHienTai" OnValidSubmit="LuuThongTinKhach" style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
+                <DataAnnotationsValidator />
+
+                <div class="ql-form-body">
+                    <ValidationSummary class="text-danger small mb-3" />
+                    @if (!_isLuuThanhCong && !string.IsNullOrWhiteSpace(_thongBaoThaoTac))
+                    {
+                        <div class="alert alert-danger small fw-semibold" role="alert">@_thongBaoThaoTac</div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(_thongBaoTimCCCD))
+                    {
+                        <div class="alert alert-info py-2 px-3 small fw-semibold mb-3">
+                            @_thongBaoTimCCCD
+                        </div>
+                    }
+
+                    <!-- Nhóm 1: Định danh cơ bản -->
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                        <h6 class="fw-bold text-success mb-0">1. Thông tin định danh & Phân loại khách</h6>
+                        <button type="button" class="btn btn-sm btn-outline-success py-0" style="font-size: 0.78rem;" @onclick="TraCuuKhachQuen">
+                            Tra cứu khách đã đến
+                        </button>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Số CCCD / Số hiệu CAND *</label>
+                            <input type="text" class="form-control" placeholder="Nhập số CCCD..." @bind="_khachHienTai.SoCCCD" @bind:event="oninput" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Họ và tên khách *</label>
+                            <InputText class="form-control" @bind-Value="_khachHienTai.HoTen" placeholder="Nhập họ tên đầy đủ..." />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Số điện thoại liên hệ</label>
+                            <InputText class="form-control" @bind-Value="_khachHienTai.SoDienThoai" placeholder="Ví dụ: 0912345678" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Phân loại khách *</label>
+                            <InputSelect class="form-select" @bind-Value="_khachHienTai.PhanLoaiKhach" @bind-Value:after="CapNhatMaTheTheoPhanLoai">
+                                <option value="Khách công tác">Khách công tác</option>
+                                <option value="Thân nhân học viên">Thân nhân học viên</option>
+                                <option value="Nhà thầu / Bảo trì">Nhà thầu / Bảo trì</option>
+                                <option value="Khách nội bộ">Khách nội bộ</option>
+                                <option value="Khách ở ngoài">Khách ở ngoài</option>
+                            </InputSelect>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-bold">Cơ quan / Đơn vị cử đến</label>
+                            <InputText class="form-control" @bind-Value="_khachHienTai.DonViKhach" placeholder="Ví dụ: Cục A05 - Bộ Công an / Thân nhân học viên..." />
+                        </div>
+                    </div>
+
+                    <!-- Nhóm 2: Thông tin tiếp đón -->
+                    <h6 class="fw-bold text-success border-bottom pb-2 mb-3">2. Đơn vị tiếp đón & Cán bộ bảo lãnh tại Học viện</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-5">
+                            <label class="form-label small fw-bold">Cán bộ tiếp đón / Bảo lãnh *</label>
+                            <InputText class="form-control" @bind-Value="_khachHienTai.NguoiTiepDon" placeholder="Cấp bậc, họ tên cán bộ tiếp đón..." />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Đơn vị / Phòng làm việc *</label>
+                            <InputText class="form-control" @bind-Value="_khachHienTai.DonViTiepDon" placeholder="Phòng Tham mưu, Khoa ANĐT..." />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold">Số người đi cùng</label>
+                            <InputNumber class="form-control" @bind-Value="_khachHienTai.SoNguoiDiCung" min="0" />
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label small fw-bold">Nội dung / Mục đích làm việc</label>
+                            <InputText class="form-control" @bind-Value="_khachHienTai.MucDich" placeholder="Liên hệ công tác chuyên môn, họp nghiệm thu đề tài..." />
+                        </div>
+                    </div>
+
+                    <!-- Nhóm 3: Thời gian & Phương tiện -->
+                    <h6 class="fw-bold text-success border-bottom pb-2 mb-3">3. Thời gian ra/vào, Thẻ kiểm soát & Phương tiện</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Giờ vào cổng *</label>
+                            <input type="datetime-local" class="form-control" @bind="_khachHienTai.GioVao" @bind:format="yyyy-MM-ddTHH:mm" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Giờ dự kiến ra</label>
+                            <div class="row g-2">
+                                <div class="col-7">
+                                    <input type="date" class="form-control form-control-sm" aria-label="Ngày dự kiến ra" value="@_ngayDuKienRaNhap" @oninput="KhiDoiNgayDuKien" @onchange="KhiDoiNgayDuKien" />
+                                </div>
+                                <div class="col-5">
+                                    <input type="time" class="form-control form-control-sm" aria-label="Giờ dự kiến ra" value="@_gioDuKienRaNhap" @oninput="KhiDoiGioDuKien" @onchange="KhiDoiGioDuKien" step="60" />
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2 mt-1">
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" @onclick="DatGioDuKienMacDinh">+2 giờ</button>
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-secondary" @onclick="XoaGioDuKien">Để trống</button>
+                            </div>
+                            @if (!string.IsNullOrEmpty(_loiGioDuKienRa))
+                            {
+                                <div class="text-danger small mt-1" role="alert">@_loiGioDuKienRa</div>
+                            }
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Giờ ra thực tế</label>
+                            <div class="form-control form-control-sm bg-light" aria-label="Giờ ra thực tế (chỉ xem)">
+                                @(_khachHienTai.GioRa?.ToString(DinhDangGioPhutNgayThangNam) ?? "Chưa ra cổng")
+                            </div>
+                            <div class="form-text small">Muốn ghi nhận ra cổng và trả thẻ, chọn nút <strong>Ra cổng</strong> ở danh sách.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <label class="form-label small fw-bold mb-1">Mã thẻ khách cấp phát</label>
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.72rem;" @onclick="CapNhatMaTheTheoPhanLoai">Đổi thẻ trống</button>
+                            </div>
+                            @{
+                                KhachRaVao? khachDangDungThe = TimNguoiDangDungMaThe();
+                            }
+                            <input type="text" class="form-control fw-bold @(khachDangDungThe is null ? "text-primary" : "is-invalid")"
+                                   @bind="_khachHienTai.MaTheKhach" @bind:event="oninput" placeholder="VD: CT-015"
+                                   aria-invalid="@(khachDangDungThe is not null)" aria-describedby="canh-bao-ma-the" autocomplete="off" spellcheck="false" />
+                            @if (khachDangDungThe is not null)
+                            {
+                                <div id="canh-bao-ma-the" class="invalid-feedback d-block fw-semibold" role="alert">
+                                    Thẻ @_khachHienTai.MaTheKhach đang được sử dụng trong lượt @khachDangDungThe.MaLuotHienThi.
+                                    Hãy chọn mã khác hoặc nhấn “Đổi thẻ trống”.
+                                </div>
+                            }
+                            else
+                            {
+                                <div id="canh-bao-ma-the" class="form-text small">Chỉ cấp mã chưa được khách đang ở trong sử dụng.</div>
+                            }
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Biển kiểm soát xe</label>
+                            <InputText class="form-control" @bind-Value="_khachHienTai.BienSoXe" placeholder="VD: 80A-123.45 hoặc Đi bộ" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Thiết bị / Tài sản mang vào</label>
+                            <InputText class="form-control" @bind-Value="_khachHienTai.TaiSanMangTheo" placeholder="01 Laptop, Cặp tài liệu..." />
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label small fw-bold">Ghi chú an ninh</label>
+                            <InputText class="form-control" @bind-Value="_khachHienTai.GhiChu" placeholder="Ghi chú kiểm tra giấy giới thiệu, khu vực hạn chế..." />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ql-form-footer bg-light border-top d-flex justify-content-end gap-2">
+                    <RadzenButton Text="Hủy bỏ" ButtonStyle="ButtonStyle.Light"
+                                  class="app-action-button" Disabled="@_isDangLuuHoSo" Click="@DongModal" />
+                    <RadzenButton Text="@(_isDangLuuHoSo ? "Đang lưu..." : _isDangChinhSua ? "Lưu cập nhật" : "Xác nhận cấp thẻ & Cho vào")"
+                                  Disabled="@_isDangLuuHoSo"
+                                  Icon="check_circle"
+                                  ButtonType="ButtonType.Submit"
+                                  ButtonStyle="ButtonStyle.Success"
+                                  class="app-action-button" />
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+    private const int SoBanGhiMoiTrang = 10;
+    private const int SoGioDuKienMacDinh = 2;
+    private const int SoThuTuTheToiDa = 99999;
+    private const int NguongPhutQuaGioMuc2 = 60;
+    private const int NguongPhutQuaGioMuc3 = 180;
+    private const int MucQuaGioThap = 1;
+    private const int MucQuaGioTrungBinh = 2;
+    private const int MucQuaGioCao = 3;
+
+    private const string DuongDanTongQuan = "/tong-quan";
+    private const string TrangThaiDangOTrong = "Đang ở trong";
+    private const string TrangThaiQuaGio = "Quá giờ";
+    private const string TrangThaiDaRaVe = "Đã ra về";
+    private const string PhanLoaiKhachCongTac = "Khách công tác";
+    private const string TaiSanMacDinh = "Không mang theo";
+    private const string DinhDangNgay = "yyyy-MM-dd";
+    private const string DinhDangGioPhut = "HH:mm";
+    private const string DinhDangGioPhutNgayThang = "HH:mm dd/MM";
+    private const string DinhDangGioPhutNgayThangNam = "HH:mm dd/MM/yyyy";
+
+    private static readonly string[] DanhSachPhanLoaiMacDinh = new string[]
+    {
+        "Khách công tác",
+        "Thân nhân học viên",
+        "Nhà thầu / Bảo trì",
+        "Khách nội bộ",
+        "Khách ở ngoài"
+    };
+
+    private static readonly string[] CacDinhDangNgayGioHopLe = new string[]
+    {
+        "yyyy-MM-dd'T'HH:mm",
+        "yyyy-MM-dd'T'HH:mm:ss",
+        "yyyy-MM-dd'T'H:mm"
+    };
+
+    private KhachRaVao _khachHienTai = new KhachRaVao();
+    private KhachRaVao? _khachCanRaCong;
+    private RadzenDataGrid<KhachRaVao>? _bangQuanLyKhach;
+
+    private string _tuKhoaTimKiem = string.Empty;
+    private string _locPhanLoai = string.Empty;
+    private string _locTrangThai = string.Empty;
+    private string _donViQuaGio = string.Empty;
+    private int _mucQuaGio;
+
+    private string _thongBaoThaoTac = string.Empty;
+    private string _thongBaoTimCCCD = string.Empty;
+    private string _ngayDuKienRaNhap = string.Empty;
+    private string _gioDuKienRaNhap = string.Empty;
+    private string _loiGioDuKienRa = string.Empty;
+    private string _loiRaCong = string.Empty;
+
+    private bool _isLuuThanhCong = true;
+    private bool _isDangLuuHoSo;
+    private bool _isHienThiXacNhanRaCong;
+    private bool _hasNhanLaiThe;
+    private bool _isDangXuLyRaCong;
+    private bool _isHienThiModal;
+    private bool _isDangChinhSua;
+
+    /// <summary>
+    /// Nhận tham số bộ lọc trạng thái từ chuỗi truy vấn trên đường dẫn URL.
+    /// </summary>
+    [SupplyParameterFromQuery(Name = "loc")]
+    public string? BoLocTuDuongDan { get; set; }
+
+    /// <summary>
+    /// Lấy từ khóa tìm kiếm đã được cắt bỏ khoảng trắng thừa ở hai đầu.
+    /// </summary>
+    private string TuKhoa
+    {
+        get
+        {
+            return _tuKhoaTimKiem.Trim();
+        }
+    }
+
+    /// <summary>
+    /// Lấy danh sách tất cả các phân loại khách hiện có kết hợp với danh sách phân loại mặc định.
+    /// </summary>
+    private IEnumerable<string> DanhSachPhanLoaiCoSan
+    {
+        get
+        {
+            return DuLieuKhach.DanhSachKhach
+                .Where(khach => !string.IsNullOrWhiteSpace(khach.PhanLoaiKhach))
+                .Select(khach => khach.PhanLoaiKhach!)
+                .Union(DanhSachPhanLoaiMacDinh)
+                .Distinct();
+        }
+    }
+
+    /// <summary>
+    /// Lấy danh sách các đơn vị tiếp đón đang có khách bị quá giờ.
+    /// </summary>
+    private IEnumerable<string> DanhSachDonViQuaGio
+    {
+        get
+        {
+            return DuLieuKhach.DanhSachKhach
+                .Where(khach => TinhTrangThai(khach) == TrangThaiQuaGio && !string.IsNullOrWhiteSpace(khach.DonViTiepDon))
+                .Select(khach => khach.DonViTiepDon!)
+                .Distinct()
+                .OrderBy(donVi => donVi);
+        }
+    }
+
+    /// <summary>
+    /// Lấy danh sách hồ sơ khách ra vào đã được lọc và sắp xếp theo điều kiện tra cứu hiện tại.
+    /// </summary>
+    private IEnumerable<KhachRaVao> DanhSachDaLoc
+    {
+        get
+        {
+            return DuLieuKhach.DanhSachKhach
+                .Where(KiemTraThoaManBoLoc)
+                .OrderBy(khach => _locTrangThai == TrangThaiQuaGio ? khach.GioDuKienRa : null)
+                .ThenByDescending(khach => khach.GioVao);
+        }
+    }
+
+    /// <summary>
+    /// Thiết lập trạng thái bộ lọc khi tham số trên đường dẫn thay đổi.
+    /// </summary>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho quá trình cập nhật tham số.</returns>
+    protected override async Task OnParametersSetAsync()
+    {
+        _locTrangThai = BoLocTuDuongDan switch
+        {
+            "dang-o" => TrangThaiDangOTrong,
+            "qua-gio" => TrangThaiQuaGio,
+            "da-ra" => TrangThaiDaRaVe,
+            _ => string.Empty
+        };
+        _donViQuaGio = string.Empty;
+        _mucQuaGio = 0;
+        await VeTrangDau();
+    }
+
+    /// <summary>
+    /// Điều hướng người dùng quay trở về trang tổng quan hệ thống.
+    /// </summary>
+    private void DieuHuongVeTongQuan()
+    {
+        Navigation.NavigateTo(DuongDanTongQuan);
+    }
+
+    /// <summary>
+    /// Đóng thông báo kết quả thao tác hiện tại trên giao diện.
+    /// </summary>
+    private void DongThongBaoThaoTac()
+    {
+        _thongBaoThaoTac = string.Empty;
+    }
+
+    /// <summary>
+    /// Điều hướng sang trang xem chi tiết hồ sơ khách ra vào kèm theo tham số nguồn.
+    /// </summary>
+    /// <param name="idKhachRaVao">Mã định danh của lượt khách ra vào.</param>
+    private void XemChiTiet(int idKhachRaVao)
+    {
+        string nguonTruyCap = _locTrangThai switch
+        {
+            TrangThaiDangOTrong => "dango",
+            TrangThaiQuaGio => "quagio",
+            TrangThaiDaRaVe => "dara",
+            _ => "quanly"
+        };
+        Navigation.NavigateTo($"/chi-tiet-khach/{idKhachRaVao}?nguon={nguonTruyCap}");
+    }
+
+    /// <summary>
+    /// Đồng bộ giá trị ngày dự kiến ra khi người dùng thay đổi trên ô nhập liệu.
+    /// </summary>
+    /// <param name="suKienThayDoi">Đối tượng chứa thông tin sự kiện thay đổi giá trị.</param>
+    private void KhiDoiNgayDuKien(ChangeEventArgs suKienThayDoi)
+    {
+        _ngayDuKienRaNhap = suKienThayDoi.Value?.ToString()?.Trim() ?? string.Empty;
+        _loiGioDuKienRa = string.Empty;
+    }
+
+    /// <summary>
+    /// Đồng bộ giá trị giờ dự kiến ra khi người dùng thay đổi trên ô nhập liệu.
+    /// </summary>
+    /// <param name="suKienThayDoi">Đối tượng chứa thông tin sự kiện thay đổi giá trị.</param>
+    private void KhiDoiGioDuKien(ChangeEventArgs suKienThayDoi)
+    {
+        _gioDuKienRaNhap = suKienThayDoi.Value?.ToString()?.Trim() ?? string.Empty;
+        _loiGioDuKienRa = string.Empty;
+    }
+
+    /// <summary>
+    /// Đồng bộ dữ liệu thời gian dự kiến ra từ đối tượng khách hiện tại lên các ô nhập liệu của biểu mẫu.
+    /// </summary>
+    private void DongBoOThoiGian()
+    {
+        _ngayDuKienRaNhap = _khachHienTai.GioDuKienRa?.ToString(DinhDangNgay) ?? string.Empty;
+        _gioDuKienRaNhap = _khachHienTai.GioDuKienRa?.ToString(DinhDangGioPhut) ?? string.Empty;
+        _loiGioDuKienRa = string.Empty;
+    }
+
+    /// <summary>
+    /// Đặt thời gian dự kiến ra mặc định bằng thời gian vào cổng cộng thêm số giờ tiêu chuẩn.
+    /// </summary>
+    private void DatGioDuKienMacDinh()
+    {
+        DateTime thoiGianMacDinh = (_khachHienTai.GioVao ?? DateTime.Now).AddHours(SoGioDuKienMacDinh);
+        _ngayDuKienRaNhap = thoiGianMacDinh.ToString(DinhDangNgay);
+        _gioDuKienRaNhap = thoiGianMacDinh.ToString(DinhDangGioPhut);
+        _loiGioDuKienRa = string.Empty;
+    }
+
+    /// <summary>
+    /// Xóa trắng các ô nhập ngày và giờ dự kiến ra trên biểu mẫu.
+    /// </summary>
+    private void XoaGioDuKien()
+    {
+        _ngayDuKienRaNhap = string.Empty;
+        _gioDuKienRaNhap = string.Empty;
+        _loiGioDuKienRa = string.Empty;
+    }
+
+    /// <summary>
+    /// Thử phân tích chuỗi ngày và chuỗi giờ từ biểu mẫu thành kiểu dữ liệu <see cref="DateTime"/>.
+    /// </summary>
+    /// <param name="ngay">Chuỗi ngày định dạng yyyy-MM-dd.</param>
+    /// <param name="gio">Chuỗi giờ định dạng HH:mm hoặc HH:mm:ss.</param>
+    /// <param name="ketQua">Giá trị thời gian đầu ra sau khi phân tích.</param>
+    /// <returns><c>true</c> nếu dữ liệu hợp lệ hoặc để trống cả hai; ngược lại là <c>false</c>.</returns>
+    private static bool ThuDocNgayGio(string ngay, string gio, out DateTime? ketQua)
+    {
+        ketQua = null;
+        if (string.IsNullOrWhiteSpace(ngay) && string.IsNullOrWhiteSpace(gio))
+        {
+            return true;
+        }
+
+        if (string.IsNullOrWhiteSpace(ngay) || string.IsNullOrWhiteSpace(gio))
+        {
+            return false;
+        }
+
+        string chuoiNgayGio = $"{ngay.Trim()}T{gio.Trim()}";
+        bool isHopLe = DateTime.TryParseExact(
+            chuoiNgayGio,
+            CacDinhDangNgayGioHopLe,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out DateTime thoiGian);
+
+        if (!isHopLe)
+        {
+            return false;
+        }
+
+        ketQua = thoiGian;
+        return true;
+    }
+
+    /// <summary>
+    /// Kiểm tra và cập nhật thời gian dự kiến ra từ các ô nhập liệu vào hồ sơ khách hiện tại.
+    /// </summary>
+    /// <returns><c>true</c> nếu thời gian hợp lệ; ngược lại là <c>false</c>.</returns>
+    private bool CapNhatThoiGianTuForm()
+    {
+        _loiGioDuKienRa = string.Empty;
+
+        bool isDuKienHopLe = ThuDocNgayGio(_ngayDuKienRaNhap, _gioDuKienRaNhap, out DateTime? thoiGianDuKien);
+        if (!isDuKienHopLe)
+        {
+            _loiGioDuKienRa = "Vui lòng chọn đủ ngày và giờ dự kiến ra, hoặc để trống cả hai.";
+            return false;
+        }
+
+        _khachHienTai.GioDuKienRa = thoiGianDuKien;
+        return true;
+    }
+
+    /// <summary>
+    /// Tìm hồ sơ khách đang ở trong Học viện có sử dụng trùng mã thẻ với hồ sơ đang nhập.
+    /// </summary>
+    /// <returns>Đối tượng <see cref="KhachRaVao"/> đang dùng thẻ nếu bị trùng; ngược lại là <c>null</c>.</returns>
+    private KhachRaVao? TimNguoiDangDungMaThe()
+    {
+        string? maThe = _khachHienTai.MaTheKhach?.Trim();
+        if (string.IsNullOrWhiteSpace(maThe) || _khachHienTai.GioRa.HasValue)
+        {
+            return null;
+        }
+
+        return DuLieuKhach.DanhSachKhach.FirstOrDefault(khach =>
+            khach.IdKhachRaVao != _khachHienTai.IdKhachRaVao &&
+            !khach.GioRa.HasValue &&
+            string.Equals(khach.MaTheKhach?.Trim(), maThe, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Mở hộp thoại xác nhận cho khách ra cổng.
+    /// </summary>
+    /// <param name="khach">Hồ sơ khách cần xác nhận ra cổng.</param>
+    private void MoXacNhanRaCong(KhachRaVao khach)
+    {
+        _khachCanRaCong = khach;
+        _hasNhanLaiThe = false;
+        _loiRaCong = string.Empty;
+        _isDangXuLyRaCong = false;
+        _isHienThiXacNhanRaCong = true;
+    }
+
+    /// <summary>
+    /// Đóng hộp thoại xác nhận khách ra cổng.
+    /// </summary>
+    private void DongXacNhanRaCong()
+    {
+        if (_isDangXuLyRaCong)
+        {
+            return;
+        }
+
+        _isHienThiXacNhanRaCong = false;
+        _khachCanRaCong = null;
+    }
+
+    /// <summary>
+    /// Thực hiện nghiệp vụ xác nhận khách ra cổng, thu hồi thẻ và ghi nhật ký hệ thống.
+    /// </summary>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho quá trình xử lý ra cổng.</returns>
+    private async Task XacNhanRaCong()
+    {
+        if (_isDangXuLyRaCong || _khachCanRaCong == null)
+        {
+            return;
+        }
+
+        _loiRaCong = string.Empty;
+        DateTime gioRaThucTe = DateTime.Now;
+
+        if (TrangThaiDangNhap == null || !await CoQuyenAsync("CheckOutThuong"))
+        {
+            _loiRaCong = "Bạn không có quyền cho khách ra cổng.";
+            return;
+        }
+
+        _isDangXuLyRaCong = true;
+        try
+        {
+            AuthenticationState trangThaiXacThuc = await TrangThaiDangNhap;
+            var ketQuaRaCong = await DuLieuKhach.XacNhanRaCongAsync(
+                _khachCanRaCong.IdKhachRaVao,
+                gioRaThucTe,
+                _hasNhanLaiThe,
+                trangThaiXacThuc.User);
+
+            if (!ketQuaRaCong.ThanhCong)
+            {
+                _loiRaCong = ketQuaRaCong.ThongBao;
+                return;
+            }
+
+            _isHienThiXacNhanRaCong = false;
+            int idKhachVuaRa = _khachCanRaCong.IdKhachRaVao;
+            _khachCanRaCong = null;
+            _thongBaoThaoTac = $"✅ {ketQuaRaCong.ThongBao}";
+            _isLuuThanhCong = true;
+
+            try
+            {
+                await GhiNhatKyAsync(
+                    "Khách ra cổng",
+                    idKhachVuaRa,
+                    $"{ketQuaRaCong.MaLuot} - Ra cổng lúc {gioRaThucTe:HH:mm dd/MM/yyyy}; đã kiểm soát thẻ.",
+                    true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                Logger.LogWarning(ex, "Không thể ghi nhật ký khi xác nhận ra cổng cho lượt khách {IdLuot}.", idKhachVuaRa);
+            }
+        }
+        finally
+        {
+            _isDangXuLyRaCong = false;
+        }
+    }
+
+    /// <summary>
+    /// Kiểm tra một hồ sơ khách có thỏa mãn tất cả điều kiện tìm kiếm và bộ lọc hiện tại hay không.
+    /// </summary>
+    /// <param name="khach">Hồ sơ khách cần kiểm tra.</param>
+    /// <returns><c>true</c> nếu thỏa mãn bộ lọc; ngược lại là <c>false</c>.</returns>
+    private bool KiemTraThoaManBoLoc(KhachRaVao khach)
+    {
+        bool isMatchedKeyword = string.IsNullOrWhiteSpace(TuKhoa)
+            || KhopDauTu(khach.HoTen, TuKhoa)
+            || (khach.SoCCCD?.Contains(TuKhoa, StringComparison.OrdinalIgnoreCase) ?? false)
+            || (khach.SoDienThoai?.Contains(TuKhoa, StringComparison.OrdinalIgnoreCase) ?? false)
+            || (khach.MaTheKhach?.Contains(TuKhoa, StringComparison.OrdinalIgnoreCase) ?? false)
+            || khach.MaLuotHienThi.Contains(TuKhoa, StringComparison.OrdinalIgnoreCase)
+            || KhopDauTu(khach.DonViKhach, TuKhoa)
+            || KhopDauTu(khach.NguoiTiepDon, TuKhoa)
+            || KhopDauTu(khach.DonViTiepDon, TuKhoa)
+            || (khach.BienSoXe?.Contains(TuKhoa, StringComparison.OrdinalIgnoreCase) ?? false);
+
+        bool isMatchedCategory = string.IsNullOrWhiteSpace(_locPhanLoai) || khach.PhanLoaiKhach == _locPhanLoai;
+        bool isMatchedStatus = KhopTrangThai(khach);
+
+        return isMatchedKeyword && isMatchedCategory && isMatchedStatus;
+    }
+
+    /// <summary>
+    /// Kiểm tra từ khóa tìm kiếm có khớp với phần đầu của từ trong nội dung văn bản hay không.
+    /// </summary>
+    /// <param name="noiDung">Chuỗi văn bản cần kiểm tra.</param>
+    /// <param name="tuKhoa">Từ khóa tìm kiếm.</param>
+    /// <returns><c>true</c> nếu khớp đầu từ; ngược lại là <c>false</c>.</returns>
+    private static bool KhopDauTu(string? noiDung, string tuKhoa)
+    {
+        if (string.IsNullOrWhiteSpace(noiDung))
+        {
+            return false;
+        }
+
+        string bieuThucChinhQuy = @"(?<![\p{L}\p{M}\p{N}])" + Regex.Escape(tuKhoa);
+        return Regex.IsMatch(noiDung, bieuThucChinhQuy, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    }
+
+    /// <summary>
+    /// Kiểm tra hồ sơ khách có khớp với bộ lọc trạng thái và mức độ quá giờ đang chọn hay không.
+    /// </summary>
+    /// <param name="khach">Hồ sơ khách cần kiểm tra.</param>
+    /// <returns><c>true</c> nếu khớp trạng thái; ngược lại là <c>false</c>.</returns>
+    private bool KhopTrangThai(KhachRaVao khach)
+    {
+        return _locTrangThai switch
+        {
+            TrangThaiDangOTrong => !khach.GioRa.HasValue,
+            TrangThaiQuaGio => TinhTrangThai(khach) == TrangThaiQuaGio
+                && (_donViQuaGio.Length == 0 || khach.DonViTiepDon == _donViQuaGio)
+                && (_mucQuaGio == 0 || _mucQuaGio == LayMucQuaGio(khach)),
+            TrangThaiDaRaVe => khach.GioRa.HasValue,
+            _ => true
+        };
+    }
+
+    /// <summary>
+    /// Tính khoảng thời gian khách đã lưu trú quá giờ dự kiến.
+    /// </summary>
+    /// <param name="khach">Hồ sơ khách cần tính thời gian quá giờ.</param>
+    /// <returns>Khoảng thời gian <see cref="TimeSpan"/> vượt quá giờ dự kiến.</returns>
+    private static TimeSpan TinhThoiGianQuaGio(KhachRaVao khach)
+    {
+        return DateTime.Now - khach.GioDuKienRa.GetValueOrDefault(DateTime.Now);
+    }
+
+    /// <summary>
+    /// Phân loại mức độ quá giờ của khách dựa trên tổng số phút quá hạn.
+    /// </summary>
+    /// <param name="khach">Hồ sơ khách cần phân loại mức quá giờ.</param>
+    /// <returns>Mã số mức độ quá giờ (1: Dưới 1 giờ, 2: Từ 1 đến dưới 3 giờ, 3: Từ 3 giờ trở lên).</returns>
+    private static int LayMucQuaGio(KhachRaVao khach)
+    {
+        double tongSoPhutQuaGio = TinhThoiGianQuaGio(khach).TotalMinutes;
+        return tongSoPhutQuaGio switch
+        {
+            >= NguongPhutQuaGioMuc3 => MucQuaGioCao,
+            >= NguongPhutQuaGioMuc2 => MucQuaGioTrungBinh,
+            _ => MucQuaGioThap
+        };
+    }
+
+    /// <summary>
+    /// Định dạng khoảng thời gian quá giờ của khách thành chuỗi văn bản hiển thị trực quan.
+    /// </summary>
+    /// <param name="khach">Hồ sơ khách quá giờ.</param>
+    /// <returns>Chuỗi mô tả thời gian quá giờ theo ngày, giờ hoặc phút.</returns>
+    private static string HienThiThoiGianQuaGio(KhachRaVao khach)
+    {
+        TimeSpan thoiGianQuaGio = TinhThoiGianQuaGio(khach);
+        if (thoiGianQuaGio.Days > 0)
+        {
+            return $"{thoiGianQuaGio.Days} ngày {thoiGianQuaGio.Hours} giờ";
+        }
+
+        if (thoiGianQuaGio.Hours > 0)
+        {
+            return $"{thoiGianQuaGio.Hours} giờ {thoiGianQuaGio.Minutes} phút";
+        }
+
+        return $"{thoiGianQuaGio.Minutes} phút";
+    }
+
+    /// <summary>
+    /// Xác định trạng thái hiện tại của lượt khách dựa vào giờ ra thực tế và giờ dự kiến ra.
+    /// </summary>
+    /// <param name="hoSoKhach">Hồ sơ khách cần tính trạng thái.</param>
+    /// <returns>Chuỗi tên trạng thái ("Đã ra về", "Quá giờ" hoặc "Đang ở trong").</returns>
+    private string TinhTrangThai(KhachRaVao? hoSoKhach)
+    {
+        if (hoSoKhach == null || hoSoKhach.GioRa.HasValue)
+        {
+            return TrangThaiDaRaVe;
+        }
+
+        if (hoSoKhach.GioDuKienRa.HasValue && hoSoKhach.GioDuKienRa.Value < DateTime.Now)
+        {
+            return TrangThaiQuaGio;
+        }
+
+        return TrangThaiDangOTrong;
+    }
+
+    /// <summary>
+    /// Thay đổi bộ lọc trạng thái hiển thị và đưa bảng dữ liệu về trang đầu tiên.
+    /// </summary>
+    /// <param name="trangThai">Tên trạng thái cần lọc.</param>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho thao tác chuyển trang.</returns>
+    private async Task ChonLocTrangThai(string trangThai)
+    {
+        _locTrangThai = trangThai;
+        await VeTrangDau();
+    }
+
+    /// <summary>
+    /// Tìm kiếm thông tin khách quen từ lịch sử dựa vào số CCCD hoặc số hiệu CAND.
+    /// </summary>
+    /// <param name="soCCCD">Số CCCD hoặc số hiệu CAND cần tra cứu.</param>
+    /// <returns>Hồ sơ <see cref="KhachRaVao"/> gần nhất nếu tìm thấy; ngược lại là <c>null</c>.</returns>
+    private KhachRaVao? TimKhachQuenTheoCCCD(string? soCCCD)
+    {
+        if (string.IsNullOrWhiteSpace(soCCCD))
+        {
+            return null;
+        }
+
+        string soCanCuocDaChuanHoa = soCCCD.Trim();
+        return DuLieuKhach.DanhSachKhach
+            .OrderByDescending(khach => khach.GioVao)
+            .FirstOrDefault(khach => string.Equals(khach.SoCCCD?.Trim(), soCanCuocDaChuanHoa, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Sinh mã thẻ khách gợi ý tiếp theo chưa được sử dụng theo từng nhóm phân loại khách.
+    /// </summary>
+    /// <param name="phanLoaiKhach">Tên phân loại khách.</param>
+    /// <returns>Chuỗi mã thẻ khách khả dụng.</returns>
+    /// <exception cref="InvalidOperationException">Ném ra khi toàn bộ dải mã thẻ đều đang được sử dụng.</exception>
+    private string GoiYMaTheTiepTheo(string? phanLoaiKhach)
+    {
+        string tienToMaThe = phanLoaiKhach switch
+        {
+            "Khách công tác" or "Khách nội bộ" => "CT",
+            "Thân nhân học viên" => "TN",
+            "Nhà thầu / Bảo trì" or "Giao nhận hàng" => "KT",
+            _ => "AN"
+        };
+
+        HashSet<string> danhSachMaDangDung = DuLieuKhach.DanhSachKhach
+            .Where(khach => khach.GioRa == null && !string.IsNullOrWhiteSpace(khach.MaTheKhach))
+            .Select(khach => khach.MaTheKhach!.Trim().ToUpperInvariant())
+            .ToHashSet();
+
+        for (int soThuTu = 1; soThuTu <= SoThuTuTheToiDa; soThuTu++)
+        {
+            string maTheGoiY = $"{tienToMaThe}-{soThuTu:D3}";
+            if (!danhSachMaDangDung.Contains(maTheGoiY))
+            {
+                return maTheGoiY;
+            }
+        }
+
+        throw new InvalidOperationException("Đã hết mã thẻ khách khả dụng.");
+    }
+
+    /// <summary>
+    /// Khởi tạo dữ liệu mặc định và mở biểu mẫu đăng ký khách mới.
+    /// </summary>
+    private void MoModalThemMoi()
+    {
+        if (_isDangLuuHoSo)
+        {
+            return;
+        }
+
+        _isDangChinhSua = false;
+        _thongBaoTimCCCD = string.Empty;
+        _isLuuThanhCong = true;
+        _thongBaoThaoTac = string.Empty;
+
+        _khachHienTai = new KhachRaVao
+        {
+            PhanLoaiKhach = PhanLoaiKhachCongTac,
+            SoNguoiDiCung = 0,
+            GioVao = DateTime.Now,
+            GioDuKienRa = DateTime.Now.AddHours(SoGioDuKienMacDinh),
+            MaTheKhach = GoiYMaTheTiepTheo(PhanLoaiKhachCongTac),
+            HasTraThe = false,
+            TaiSanMangTheo = TaiSanMacDinh
+        };
+
+        DongBoOThoiGian();
+        _isHienThiModal = true;
+    }
+
+    /// <summary>
+    /// Tự động cập nhật lại mã thẻ khách gợi ý khi người dùng đổi phân loại khách ở chế độ thêm mới.
+    /// </summary>
+    private void CapNhatMaTheTheoPhanLoai()
+    {
+        if (!_isDangChinhSua)
+        {
+            _khachHienTai.MaTheKhach = GoiYMaTheTiepTheo(_khachHienTai.PhanLoaiKhach);
+        }
+    }
+
+    /// <summary>
+    /// Tra cứu lịch sử khách theo số CCCD và tự động điền thông tin định danh vào biểu mẫu.
+    /// </summary>
+    private void TraCuuKhachQuen()
+    {
+        KhachRaVao? khachCu = TimKhachQuenTheoCCCD(_khachHienTai.SoCCCD);
+        if (khachCu != null)
+        {
+            _khachHienTai.HoTen = khachCu.HoTen;
+            _khachHienTai.SoDienThoai = khachCu.SoDienThoai;
+            _khachHienTai.DonViKhach = khachCu.DonViKhach;
+            _khachHienTai.PhanLoaiKhach = khachCu.PhanLoaiKhach;
+            _khachHienTai.BienSoXe = khachCu.BienSoXe;
+            CapNhatMaTheTheoPhanLoai();
+            _thongBaoTimCCCD = $"Đã tìm thấy thông tin khách '{khachCu.HoTen}' ({khachCu.DonViKhach}) từ lịch sử đến Học viện.";
+        }
+        else
+        {
+            _thongBaoTimCCCD = "Chưa có lịch sử khách với số CCCD này. Vui lòng nhập mới thông tin.";
+        }
+    }
+
+    /// <summary>
+    /// Sao chép thông tin từ hồ sơ được chọn và mở biểu mẫu chỉnh sửa hồ sơ khách.
+    /// </summary>
+    /// <param name="hoSoKhach">Hồ sơ khách cần chỉnh sửa.</param>
+    private void MoModalSua(KhachRaVao hoSoKhach)
+    {
+        if (_isDangLuuHoSo)
+        {
+            return;
+        }
+
+        _isDangChinhSua = true;
+        _thongBaoTimCCCD = string.Empty;
+        _isLuuThanhCong = true;
+        _thongBaoThaoTac = string.Empty;
+
+        _khachHienTai = new KhachRaVao
+        {
+            IdKhachRaVao = hoSoKhach.IdKhachRaVao,
+            IdLichHen = hoSoKhach.IdLichHen,
+            HoTen = hoSoKhach.HoTen,
+            SoCCCD = hoSoKhach.SoCCCD,
+            SoDienThoai = hoSoKhach.SoDienThoai,
+            PhanLoaiKhach = hoSoKhach.PhanLoaiKhach,
+            DonViKhach = hoSoKhach.DonViKhach,
+            NguoiTiepDon = hoSoKhach.NguoiTiepDon,
+            DonViTiepDon = hoSoKhach.DonViTiepDon,
+            MucDich = hoSoKhach.MucDich,
+            SoNguoiDiCung = hoSoKhach.SoNguoiDiCung,
+            GioVao = hoSoKhach.GioVao,
+            GioDuKienRa = hoSoKhach.GioDuKienRa,
+            GioRa = hoSoKhach.GioRa,
+            MaTheKhach = hoSoKhach.MaTheKhach,
+            HasTraThe = hoSoKhach.HasTraThe,
+            BienSoXe = hoSoKhach.BienSoXe,
+            TaiSanMangTheo = hoSoKhach.TaiSanMangTheo,
+            GhiChu = hoSoKhach.GhiChu
+        };
+
+        DongBoOThoiGian();
+        _isHienThiModal = true;
+    }
+
+    /// <summary>
+    /// Kiểm tra tính hợp lệ, phân quyền và lưu thông tin hồ sơ khách (thêm mới hoặc cập nhật).
+    /// </summary>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho quá trình lưu hồ sơ.</returns>
+    private async Task LuuThongTinKhach()
+    {
+        if (_isDangLuuHoSo || !_isHienThiModal)
+        {
+            return;
+        }
+
+        _isDangLuuHoSo = true;
+        try
+        {
+            string tenQuyen = _isDangChinhSua
+                ? "SuaThongTinTiepDon"
+                : "CheckInKhach";
+
+            if (!await CoQuyenAsync(tenQuyen))
+            {
+                return;
+            }
+
+            if (!CapNhatThoiGianTuForm())
+            {
+                _isLuuThanhCong = false;
+                _thongBaoThaoTac = "Vui lòng kiểm tra các ô ngày và giờ trong biểu mẫu.";
+                return;
+            }
+
+            if (TimNguoiDangDungMaThe() is not null)
+            {
+                _isLuuThanhCong = false;
+                _thongBaoThaoTac = "Thẻ đang được sử dụng. Hãy đổi mã thẻ ngay tại ô nhập thẻ.";
+                return;
+            }
+
+            if (TrangThaiDangNhap == null)
+            {
+                return;
+            }
+
+            ClaimsPrincipal nguoiThaoTac = (await TrangThaiDangNhap).User;
+
+            var ketQuaLuu = await DuLieuKhach.LuuHoSoAsync(
+                _khachHienTai,
+                _isDangChinhSua,
+                nguoiThaoTac);
+
+            _isLuuThanhCong = ketQuaLuu.ThanhCong;
+            if (!ketQuaLuu.ThanhCong)
+            {
+                _thongBaoThaoTac = "❌ " + ketQuaLuu.ThongBao;
+                return;
+            }
+
+            _khachHienTai.IdKhachRaVao = ketQuaLuu.IdKhach;
+            _thongBaoThaoTac = _isDangChinhSua
+                ? $"✅ Đã cập nhật hồ sơ {_khachHienTai.MaLuotHienThi} ({_khachHienTai.HoTen})."
+                : $"✅ Đã đăng ký {_khachHienTai.MaLuotHienThi} cho khách {_khachHienTai.HoTen} — Thẻ cấp: {_khachHienTai.MaTheKhach}.";
+
+            _isHienThiModal = false;
+            try
+            {
+                await GhiNhatKyAsync(
+                    _isDangChinhSua ? "Sửa hồ sơ khách" : "Check-in khách",
+                    _khachHienTai.IdKhachRaVao,
+                    $"Khách: {_khachHienTai.HoTen} (Thẻ: {_khachHienTai.MaTheKhach}) - Tiếp đón: {_khachHienTai.DonViTiepDon}");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Logger.LogWarning(ex, "Đã lưu lượt khách {IdLuot} nhưng chưa ghi được nhật ký.", ketQuaLuu.IdKhach);
+                _thongBaoThaoTac += " Chưa ghi được nhật ký thao tác.";
+            }
+        }
+        finally
+        {
+            _isDangLuuHoSo = false;
+        }
+    }
+
+    /// <summary>
+    /// Đóng biểu mẫu thêm/sửa hồ sơ khách khi không có tiến trình lưu đang chạy.
+    /// </summary>
+    private void DongModal()
+    {
+        if (!_isDangLuuHoSo)
+        {
+            _isHienThiModal = false;
+        }
+    }
+
+    /// <summary>
+    /// Đặt lại toàn bộ từ khóa và các tiêu chí lọc về trạng thái mặc định ban đầu.
+    /// </summary>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho thao tác đặt lại bộ lọc.</returns>
+    private async Task XoaBoLoc()
+    {
+        _tuKhoaTimKiem = string.Empty;
+        _locPhanLoai = string.Empty;
+        _locTrangThai = string.Empty;
+        _donViQuaGio = string.Empty;
+        _mucQuaGio = 0;
+        await VeTrangDau();
+    }
+
+    /// <summary>
+    /// Đánh dấu màu nền cảnh báo đỏ nhạt cho các dòng dữ liệu khách đang bị quá giờ.
+    /// </summary>
+    /// <param name="thamSoDong">Thông tin sự kiện kết xuất dòng của RadzenDataGrid.</param>
+    private void DanhDauKhachQuaGio(RowRenderEventArgs<KhachRaVao> thamSoDong)
+    {
+        if (TinhTrangThai(thamSoDong.Data) == TrangThaiQuaGio)
+        {
+            thamSoDong.Attributes["class"] = "table-danger";
+        }
+    }
+
+    /// <summary>
+    /// Đưa bảng dữ liệu RadzenDataGrid quay trở về trang đầu tiên.
+    /// </summary>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho thao tác chuyển trang.</returns>
+    private async Task VeTrangDau()
+    {
+        if (_bangQuanLyKhach != null)
+        {
+            await _bangQuanLyKhach.FirstPage(true);
+        }
+    }
+
+    /// <summary>
+    /// Cập nhật từ khóa tìm kiếm khi người dùng nhập liệu và đưa bảng về trang đầu.
+    /// </summary>
+    /// <param name="suKienThayDoi">Đối tượng chứa thông tin sự kiện nhập liệu.</param>
+    /// <returns>Một tác vụ bất đồng bộ đại diện cho thao tác tìm kiếm.</returns>
+    private async Task KhiTimKiem(ChangeEventArgs suKienThayDoi)
+    {
+        _tuKhoaTimKiem = suKienThayDoi.Value?.ToString() ?? string.Empty;
+        await VeTrangDau();
+    }
+}

@@ -1,0 +1,452 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@inherits LayoutComponentBase
+
+<style>
+    .academy-layout {
+        --rz-sidebar-width: 260px;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+        .academy-layout .app-topbar {
+            height: 76px !important;
+            min-height: 76px !important;
+            background: #004b38 !important;
+            color: white;
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            border-bottom: 2px solid #d4ad4d;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, .12);
+        }
+
+            .academy-layout .app-topbar::before {
+                content: "";
+                position: absolute;
+                z-index: 0;
+                pointer-events: none;
+                top: -112px;
+                right: 115px;
+                width: 440px;
+                height: 310px;
+                background: url('/images/lua.png') center/contain no-repeat;
+                opacity: .24;
+                filter: contrast(1.35) brightness(1.25);
+            }
+
+            .academy-layout .app-topbar::after {
+                content: "";
+                position: absolute;
+                z-index: 0;
+                pointer-events: none;
+                inset: auto 0 0;
+                height: 38px;
+                background: radial-gradient(ellipse 31% 22px at 76% 100%, rgba(244, 206, 98, .65), transparent 84%), radial-gradient(ellipse 27% 18px at 91% 100%, rgba(242, 199, 85, .52), transparent 86%), linear-gradient(to bottom, transparent 87%, #d8b458 97%, #f1d47d 100%);
+            }
+
+        .academy-layout .app-header-row {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            min-width: 0;
+            gap: 16px;
+            padding: 0 20px;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 1;
+        }
+
+        .academy-layout .academy-menu-toggle {
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .academy-layout .academy-brand {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            gap: 10px;
+        }
+
+        .academy-layout .academy-logo {
+            width: 54px;
+            height: 54px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .academy-layout .academy-brand-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            color: white;
+            line-height: 1.35;
+        }
+
+            .academy-layout .academy-brand-text span {
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            .academy-layout .academy-brand-text strong {
+                font-size: 14px;
+                font-weight: 650;
+                white-space: nowrap;
+            }
+
+        .academy-layout .academy-header-divider {
+            height: 36px;
+            width: 1px;
+            background: rgba(244, 211, 124, .7);
+            flex-shrink: 0;
+        }
+
+        .academy-layout .app-header-title {
+            font-size: 19px;
+            font-weight: 650;
+            line-height: 1.3;
+            color: #f4d37c;
+            white-space: nowrap;
+            min-width: 0;
+        }
+
+        .academy-layout .app-header-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        .academy-layout .app-welcome {
+            font-size: 14px;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .academy-layout .app-logout-form {
+            margin: 0;
+        }
+
+        .academy-layout .academy-logout-btn {
+            min-height: 36px;
+            padding: 0 14px;
+            border: 1px solid rgba(255, 255, 255, .25);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, .07) !important;
+            color: white !important;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: none !important;
+        }
+
+            .academy-layout .academy-logout-btn:hover {
+                background: rgba(255, 255, 255, .15) !important;
+            }
+
+        .academy-layout .academy-sidebar {
+            width: 260px !important;
+            max-width: 260px !important;
+            position: relative !important;
+            box-sizing: border-box;
+            isolation: isolate;
+            overflow: hidden !important;
+            color: #fff;
+            background: #004936 !important;
+            border-right: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .academy-layout .academy-sidebar-decoration {
+            position: absolute !important;
+            inset: 0 !important;
+            overflow: hidden !important;
+            pointer-events: none !important;
+            z-index: 0 !important;
+            background: linear-gradient(180deg, #004936 0%, #004936 48%, #003d2e 100%);
+        }
+
+            .academy-layout .academy-sidebar-decoration img.academy-drum {
+                position: absolute !important;
+                display: block !important;
+                width: 1000px !important;
+                height: 1000px !important;
+                max-width: none !important;
+                max-height: none !important;
+                left: -460px !important;
+                top: 75px !important;
+                object-fit: contain !important;
+                opacity: .39 !important;
+                filter: brightness(1.18) saturate(1.13) !important;
+                transform-origin: center center !important;
+                animation: academyDrumSpin 120s linear infinite !important;
+                pointer-events: none !important;
+                will-change: transform;
+                z-index: 1 !important;
+            }
+
+    @@keyframes academyDrumSpin {
+        from {
+            transform: rotate(-12deg);
+        }
+
+        to {
+            transform: rotate(348deg);
+        }
+    }
+
+    .academy-layout .academy-ribbon {
+        position: absolute !important;
+        inset: auto 0 0 !important;
+        width: 100% !important;
+        height: 85px !important;
+        background: linear-gradient(180deg, #f0142c, #d80822) !important;
+        clip-path: polygon(0 12%, 12% 13%, 25% 16%, 40% 22%, 55% 31%, 70% 41%, 85% 53%, 100% 65%, 100% 100%, 0 100%) !important;
+        z-index: 2 !important;
+    }
+
+    .academy-layout .academy-sidebar-decoration::after {
+        content: "";
+        position: absolute !important;
+        inset: auto 0 0 !important;
+        height: 85px !important;
+        background: #f0c746 !important;
+        clip-path: polygon(0 8%, 12% 9%, 25% 12%, 40% 18%, 55% 27%, 70% 37%, 85% 49%, 100% 61%, 100% 66%, 85% 54%, 70% 42%, 55% 32%, 40% 23%, 25% 17%, 12% 14%, 0 13%) !important;
+        z-index: 3 !important;
+        pointer-events: none !important;
+    }
+
+    .academy-layout .academy-sidebar-menu {
+        position: relative !important;
+        z-index: 2 !important;
+        background: transparent !important;
+    }
+
+    .academy-layout .academy-side-menu,
+    .academy-layout .academy-side-menu.rz-panel-menu,
+    .academy-layout .academy-side-menu .rz-navigation-menu,
+    .academy-layout .academy-side-menu .rz-navigation-item,
+    .academy-layout .academy-side-menu .rz-navigation-item-content {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .academy-layout .academy-side-menu {
+        padding: 4px 10px !important;
+    }
+
+        .academy-layout .academy-side-menu .rz-navigation-item-wrapper,
+        .academy-layout .academy-side-menu .rz-navigation-item-link {
+            background: transparent !important;
+            color: white !important;
+            box-shadow: none !important;
+        }
+
+        .academy-layout .academy-side-menu .rz-navigation-item-link {
+            display: flex !important;
+            align-items: center !important;
+            min-height: 46px !important;
+            padding: 0 14px !important;
+            gap: 12px !important;
+            border-radius: 6px !important;
+            font-size: 15px !important;
+        }
+
+        .academy-layout .academy-side-menu .rz-navigation-item-text {
+            color: #fff !important;
+            font-size: 15px !important;
+            font-weight: 500 !important;
+            line-height: 1.4;
+        }
+
+        .academy-layout .academy-side-menu .rz-navigation-item-icon,
+        .academy-layout .academy-side-menu .rzi {
+            color: #fff !important;
+            font-size: 17px !important;
+        }
+
+        .academy-layout .academy-side-menu .rz-navigation-item-wrapper:hover,
+        .academy-layout .academy-side-menu .rz-navigation-item-link:hover {
+            background: rgba(255, 255, 255, .09) !important;
+            border-radius: 6px !important;
+        }
+
+        .academy-layout .academy-side-menu .rz-navigation-item-wrapper-active,
+        .academy-layout .academy-side-menu .rz-navigation-item-link[aria-current="page"],
+        .academy-layout .academy-side-menu .rz-navigation-item-link.rz-state-active {
+            background: #087858 !important;
+            border-radius: 6px !important;
+        }
+
+        .academy-layout .academy-side-menu .rz-navigation-menu {
+            background: transparent !important;
+            padding: 4px 6px !important;
+        }
+
+        .academy-layout .academy-side-menu .rz-panel-menu-item,
+        .academy-layout .academy-side-menu .rz-panel-menu-content,
+        .academy-layout .academy-side-menu .rz-panel-menu-item-content,
+        .academy-layout .academy-side-menu .rz-panel-menu-item-text,
+        .academy-layout .academy-side-menu .rz-navigation-item-content,
+        .academy-layout .academy-side-menu .rz-navigation-item-wrapper {
+            background-color: transparent !important;
+        }
+
+        .academy-layout .academy-side-menu .rz-navigation-menu .rz-navigation-item-wrapper,
+        .academy-layout .academy-side-menu .rz-navigation-menu .rz-navigation-item-link {
+            background: transparent !important;
+        }
+
+            .academy-layout .academy-side-menu .rz-navigation-menu .rz-navigation-item-wrapper:hover,
+            .academy-layout .academy-side-menu .rz-navigation-menu .rz-navigation-item-link:hover {
+                background: rgba(255, 255, 255, .10) !important;
+            }
+
+    .academy-layout .academy-body {
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        box-sizing: border-box;
+    }
+
+    .academy-layout .app-content {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+        .academy-layout .app-content > .container,
+        .academy-layout .app-content > .container-fluid {
+            width: 100% !important;
+            max-width: none !important;
+        }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .academy-layout .academy-drum {
+            animation: none !important;
+            transform: rotate(-12deg);
+        }
+
+        .academy-layout .academy-sidebar-decoration img.academy-drum {
+            animation: none !important;
+        }
+    }
+
+    @@media (max-width: 1250px) {
+        .academy-layout .app-header-title {
+            font-size: 17px;
+        }
+
+        .academy-layout .app-header-row {
+            gap: 12px;
+        }
+
+        .academy-layout .app-welcome {
+            display: none;
+        }
+    }
+
+    @@media (max-width: 900px) {
+        .academy-layout .academy-brand-text strong {
+            font-size: 12px;
+        }
+
+        .academy-layout .app-header-title {
+            font-size: 15px;
+            white-space: normal;
+        }
+
+        .academy-layout .academy-logo {
+            width: 46px;
+            height: 46px;
+        }
+    }
+
+    .academy-layout.sidebar-closed .academy-sidebar {
+        width: 0 !important;
+        max-width: 0 !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        border: 0 !important;
+    }
+</style>
+
+<RadzenLayout class="@(_isMoRongThanhBen ? "academy-layout sidebar-open" : "academy-layout sidebar-closed")">
+
+    <RadzenHeader class="app-topbar">
+        <div class="app-header-row">
+
+            <RadzenSidebarToggle Click="@ChuyenTrangThaiThanhBen"
+                                 class="academy-menu-toggle" />
+
+            <div class="academy-brand">
+                <img src="/images/logo-hoc-vien.png"
+                     class="academy-logo"
+                     alt="Logo Học viện An ninh nhân dân" />
+
+                <div class="academy-brand-text">
+                    <span>BỘ CÔNG AN</span>
+                    <strong>HỌC VIỆN AN NINH NHÂN DÂN</strong>
+                </div>
+            </div>
+
+            <div class="academy-header-divider"></div>
+
+            <div class="app-header-title">
+                HỆ THỐNG QUẢN LÝ KHÁCH RA VÀO
+            </div>
+
+            <div class="app-header-right">
+                <AuthorizeView Context="nguoiDangNhap">
+                    <Authorized>
+                        <span class="app-welcome">
+                            Chào mừng,
+                            @nguoiDangNhap.User.Identity?.Name
+                        </span>
+
+                        <form method="post"
+                              action="/auth/logout"
+                              class="app-logout-form">
+
+                            <AntiforgeryToken />
+
+                            <RadzenButton Text="Đăng xuất"
+                                          Icon="logout"
+                                          ButtonType="ButtonType.Submit"
+                                          ButtonStyle="ButtonStyle.Primary"
+                                          class="academy-logout-btn" />
+                        </form>
+                    </Authorized>
+                </AuthorizeView>
+            </div>
+
+        </div>
+    </RadzenHeader>
+
+    <RadzenSidebar @bind-Expanded="_isMoRongThanhBen" class="academy-sidebar">
+        <div class="academy-sidebar-decoration" aria-hidden="true">
+            <img class="academy-drum" src="/images/trongdongvangdep.png" alt="" aria-hidden="true" />
+            <div class="academy-ribbon"></div>
+        </div>
+        <div class="academy-sidebar-menu">
+            <NavMenu />
+        </div>
+    </RadzenSidebar>
+
+    <RadzenBody class="academy-body" Expanded="@_isMoRongThanhBen">
+        <div class="app-content">
+            @Body
+        </div>
+    </RadzenBody>
+
+</RadzenLayout>
+
+@code {
+    private bool _isMoRongThanhBen = true;
+
+    private void ChuyenTrangThaiThanhBen()
+    {
+        _isMoRongThanhBen = !_isMoRongThanhBen;
+    }
+}
